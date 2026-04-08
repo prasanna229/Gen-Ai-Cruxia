@@ -1,0 +1,669 @@
+import os
+import time
+
+import requests
+import streamlit as st
+import streamlit.components.v1 as components
+
+API_BASE = os.getenv(
+    "CRUXIA_API_BASE",
+    "https://aetherflow-884586539269.us-central1.run.app",
+)
+
+st.set_page_config(
+    page_title="Cruxia Command Center",
+    page_icon="🚀",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+
+def api_request(method: str, path: str, **kwargs):
+    timeout = kwargs.pop("timeout", 20)
+    return requests.request(method, f"{API_BASE}{path}", timeout=timeout, **kwargs)
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def fetch_health():
+    try:
+        response = api_request("GET", "/health", timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception:
+        return None
+
+
+def format_seconds(seconds: int) -> str:
+    minutes, remaining = divmod(max(0, seconds), 60)
+    return f"{minutes:02d}:{remaining:02d}"
+
+
+def checklist_signature(checklist: list[dict]) -> tuple:
+    return tuple((item["title"], bool(item["done"])) for item in checklist)
+
+
+def seed_checklist_state(session: dict):
+    for idx, item in enumerate(session["checklist"]):
+        st.session_state[f"pomodoro_item_{session['id']}_{idx}"] = bool(item["done"])
+
+
+def play_pending_audio():
+    audio_base64 = st.session_state.pop("pending_audio_base64", None)
+    if not audio_base64:
+        return
+
+    components.html(
+        f"""
+        <audio autoplay>
+          <source src="data:audio/mp3;base64,{audio_base64}" type="audio/mp3">
+        </audio>
+        """,
+        height=0,
+    )
+
+
+def load_active_pomodoro_once():
+    if st.session_state.active_pomodoro_loaded:
+        return
+
+    try:
+        response = api_request("GET", "/pomodoro/active", timeout=5)
+        if response.ok:
+            session = response.json().get("session")
+            if session:
+                st.session_state.active_pomodoro = session
+                st.session_state.pomodoro_sync_signature = checklist_signature(session["checklist"])
+                seed_checklist_state(session)
+    except Exception:
+        pass
+
+    st.session_state.active_pomodoro_loaded = True
+
+
+def refresh_pomodoro_session():
+    session = st.session_state.active_pomodoro
+    if not session:
+        return None
+
+    try:
+        response = api_request("GET", f"/pomodoro/{session['id']}", timeout=5)
+        response.raise_for_status()
+        st.session_state.active_pomodoro = response.json()
+        return st.session_state.active_pomodoro
+    except Exception as exc:
+        st.warning(f"Could not refresh Pomodoro state: {exc}")
+        return session
+
+
+def update_pomodoro_progress(session_id: int, checklist: list[dict]):
+    response = api_request(
+        "PUT",
+        f"/pomodoro/{session_id}/progress",
+        json={"checklist": checklist},
+        timeout=10,
+    )
+    response.raise_for_status()
+    session = response.json()
+    st.session_state.active_pomodoro = session
+    st.session_state.pomodoro_sync_signature = checklist_signature(session["checklist"])
+    return session
+
+
+def finish_pomodoro_session(session_id: int, checklist: list[dict]):
+    response = api_request(
+        "POST",
+        f"/pomodoro/{session_id}/finish",
+        json={"checklist": checklist},
+        timeout=15,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    st.session_state.pomodoro_last_result = payload["session"]
+    st.session_state.active_pomodoro = None
+    st.session_state.pomodoro_sync_signature = ()
+    st.session_state.pending_audio_base64 = payload.get("audio_base64")
+    st.session_state.pomodoro_notice = payload.get("announcement")
+    return payload
+
+
+for key, default in {
+    "messages": [],
+    "queued_prompt": None,
+    "active_pomodoro": None,
+    "active_pomodoro_loaded": False,
+    "pomodoro_last_result": None,
+    "pomodoro_notice": None,
+    "pomodoro_sync_signature": (),
+    "pending_audio_base64": None,
+}.items():
+    if key not in st.session_state:
+        st.session_state[key] = default
+
+load_active_pomodoro_once()
+play_pending_audio()
+
+st.markdown(
+    """
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Sora:wght@600;700&display=swap');
+
+      :root {
+        --bg: #08111f;
+        --bg-soft: #0f1d34;
+        --panel: rgba(11, 23, 42, 0.76);
+        --panel-strong: rgba(13, 28, 52, 0.92);
+        --line: rgba(149, 192, 255, 0.16);
+        --cyan: #74d3ff;
+        --mint: #7bf0cf;
+        --sun: #ffd37d;
+        --ink: #f5fbff;
+        --muted: #a6b9d5;
+      }
+
+      .stApp {
+        background:
+          radial-gradient(circle at 15% 20%, rgba(123, 240, 207, 0.18), transparent 28%),
+          radial-gradient(circle at 85% 15%, rgba(116, 211, 255, 0.22), transparent 26%),
+          radial-gradient(circle at 70% 70%, rgba(255, 211, 125, 0.14), transparent 24%),
+          linear-gradient(140deg, #08111f 0%, #0a1830 52%, #0d1424 100%);
+        color: var(--ink);
+        font-family: "Space Grotesk", sans-serif;
+      }
+
+      .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+      }
+
+      h1, h2, h3 {
+        font-family: "Sora", sans-serif !important;
+        letter-spacing: -0.03em;
+      }
+
+      .hero-shell {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        padding: 1.75rem;
+        background: linear-gradient(145deg, rgba(14, 30, 54, 0.94), rgba(9, 19, 37, 0.75));
+        box-shadow: 0 24px 80px rgba(4, 8, 18, 0.45);
+      }
+
+      .hero-shell::before,
+      .hero-shell::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        filter: blur(10px);
+        opacity: 0.32;
+        animation: floatOrb 8s ease-in-out infinite;
+      }
+
+      .hero-shell::before {
+        background: radial-gradient(circle, rgba(123, 240, 207, 0.75), transparent 65%);
+        top: -48px;
+        right: -40px;
+      }
+
+      .hero-shell::after {
+        background: radial-gradient(circle, rgba(116, 211, 255, 0.75), transparent 65%);
+        bottom: -90px;
+        left: -60px;
+        animation-delay: -4s;
+      }
+
+      @keyframes floatOrb {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(18px); }
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.45rem 0.8rem;
+        border-radius: 999px;
+        background: rgba(116, 211, 255, 0.12);
+        color: var(--cyan);
+        font-size: 0.82rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .hero-title {
+        margin: 1rem 0 0.4rem 0;
+        font-size: 3rem;
+        line-height: 1;
+      }
+
+      .hero-copy {
+        max-width: 720px;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+        margin-top: 1.3rem;
+      }
+
+      .stat-card, .glass-card {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 22px;
+        padding: 1rem 1.1rem;
+        backdrop-filter: blur(16px);
+      }
+
+      .stat-label {
+        color: var(--muted);
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .stat-value {
+        margin-top: 0.35rem;
+        font-size: 1.45rem;
+        font-weight: 700;
+      }
+
+      .agent-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+
+      .agent-card {
+        min-height: 170px;
+        position: relative;
+        overflow: hidden;
+        transition: transform 180ms ease, border-color 180ms ease;
+      }
+
+      .agent-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(123, 240, 207, 0.32);
+      }
+
+      .agent-kicker {
+        color: var(--sun);
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .agent-card h4 {
+        margin: 0.55rem 0 0.3rem 0;
+        font-size: 1.2rem;
+      }
+
+      .agent-card p {
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 0.95rem;
+      }
+
+      .status-banner {
+        margin: 1rem 0 1.4rem;
+        padding: 0.95rem 1rem;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(116, 211, 255, 0.08);
+      }
+
+      .timer-shell {
+        text-align: center;
+        padding: 1.3rem 1rem 1rem;
+        border-radius: 28px;
+        background: linear-gradient(155deg, rgba(16, 34, 63, 0.96), rgba(9, 20, 37, 0.95));
+        border: 1px solid rgba(116, 211, 255, 0.16);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 18px 60px rgba(0,0,0,0.25);
+      }
+
+      .timer-label {
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.78rem;
+      }
+
+      .timer-digits {
+        font-family: "Sora", sans-serif;
+        font-size: 4.4rem;
+        margin: 0.2rem 0 0.1rem;
+        color: var(--ink);
+        text-shadow: 0 0 32px rgba(116, 211, 255, 0.25);
+      }
+
+      .timer-copy {
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .result-shell {
+        border-radius: 24px;
+        padding: 1.2rem 1.2rem 1rem;
+        border: 1px solid rgba(123, 240, 207, 0.2);
+        background: linear-gradient(155deg, rgba(18, 44, 54, 0.9), rgba(9, 24, 37, 0.95));
+      }
+
+      .result-emoji {
+        font-size: 3rem;
+        margin-bottom: 0.4rem;
+      }
+
+      .small-note {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      @media (max-width: 1024px) {
+        .hero-stats, .agent-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .hero-title {
+          font-size: 2.5rem;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .hero-stats, .agent-grid {
+          grid-template-columns: 1fr;
+        }
+        .timer-digits {
+          font-size: 3.2rem;
+        }
+      }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+health = fetch_health()
+
+st.markdown(
+    """
+    <section class="hero-shell">
+      <div class="eyebrow">Mission Control Live</div>
+      <h1 class="hero-title">Cruxia Command Center</h1>
+      <p class="hero-copy">
+        A hackathon-ready control room for multi-agent execution. Route work through Commander,
+        Sprint, Pulse, and Vault, then launch a Pomodoro Window with voice cues and checklist scoring.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-label">Core stack</div>
+          <div class="stat-value">FastAPI + Streamlit</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Focus mode</div>
+          <div class="stat-value">Pomodoro Window</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Deployment target</div>
+          <div class="stat-value">Google Cloud Run</div>
+        </div>
+      </div>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
+
+if health:
+    st.markdown(
+        f"""
+        <div class="status-banner">
+          <strong>System status:</strong> {health['status'].title()} |
+          <strong>Database:</strong> {health['database']} |
+          <strong>AI:</strong> {"Enabled" if health['ai_enabled'] else "Fallback mode"} |
+          <strong>Model:</strong> {health['ai_model']}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+else:
+    st.warning("Mission status could not be loaded from the backend. The dashboard is still available for local iteration.")
+
+overview_tab, chat_tab, pomodoro_tab, system_tab = st.tabs(
+    ["Mission Brief", "Command Chat", "Pomodoro Window", "System View"]
+)
+
+with overview_tab:
+    st.markdown(
+        """
+        <div class="agent-grid">
+          <div class="glass-card agent-card">
+            <div class="agent-kicker">Commander</div>
+            <h4>Routing brain</h4>
+            <p>Translates natural language into the right workflow and sends execution to the correct specialist.</p>
+          </div>
+          <div class="glass-card agent-card">
+            <div class="agent-kicker">Sprint</div>
+            <h4>Task execution</h4>
+            <p>Creates, updates, completes, and summarizes work items with priorities and deadlines.</p>
+          </div>
+          <div class="glass-card agent-card">
+            <div class="agent-kicker">Pulse</div>
+            <h4>Calendar timing</h4>
+            <p>Keeps meetings, schedules, and availability aligned so the rest of the system can move fast.</p>
+          </div>
+          <div class="glass-card agent-card">
+            <div class="agent-kicker">Vault</div>
+            <h4>Memory + analytics</h4>
+            <p>Stores notes, searches context, and turns captured data into fast demo-ready insight.</p>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("### Demo-ready flows")
+    demo_cols = st.columns(3)
+    demo_cols[0].info("Ask Commander to create a task plan for your hackathon final demo.")
+    demo_cols[1].info("Use Pulse to schedule checkpoints, then open a Pomodoro Window for execution.")
+    demo_cols[2].info("Push the result into Vault to capture learnings and show analytics in the wrap-up.")
+
+with chat_tab:
+    st.markdown("### Command Chat")
+    st.caption("Fast prompts for a live demo. Use the quick triggers or type your own request below.")
+
+    quick_prompts = [
+        "Create a high-priority task list for our final hackathon pitch",
+        "Schedule a 20 minute sync for tomorrow at 11 AM",
+        "Save a note about our Cloud Run architecture",
+        "Show me a summary of all pending tasks",
+    ]
+    prompt_cols = st.columns(len(quick_prompts))
+    for idx, prompt_text in enumerate(quick_prompts):
+        if prompt_cols[idx].button(prompt_text, key=f"prompt_chip_{idx}", use_container_width=True):
+            st.session_state.queued_prompt = prompt_text
+
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    pending_prompt = st.session_state.pop("queued_prompt", None)
+    typed_prompt = st.chat_input("Send a command to mission control...")
+    prompt = pending_prompt or typed_prompt
+
+    if prompt:
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+
+        with st.chat_message("assistant"):
+            with st.spinner("Commander is orchestrating the request..."):
+                try:
+                    response = api_request("POST", "/chat/", json={"message": prompt})
+                    response.raise_for_status()
+                    payload = response.json()
+                    reply = payload.get("response", "No response.")
+                    st.markdown(reply)
+                    st.caption(
+                        f"Handled by `{payload.get('agent_used', 'unknown')}` with intent `{payload.get('intent', 'unknown')}`"
+                    )
+                    st.session_state.messages.append({"role": "assistant", "content": reply})
+                except Exception as exc:
+                    error_message = f"Connection failed: {exc}"
+                    st.error(error_message)
+                    st.session_state.messages.append({"role": "assistant", "content": error_message})
+
+with pomodoro_tab:
+    st.markdown("### Pomodoro Window")
+    st.caption("Open a focused sprint, speak the start and end cues, and score how well the checklist was executed.")
+
+    if st.session_state.pomodoro_notice:
+        st.success(st.session_state.pomodoro_notice)
+        st.session_state.pomodoro_notice = None
+
+    active_session = st.session_state.active_pomodoro
+    if active_session:
+        active_session = refresh_pomodoro_session()
+        st.markdown(
+            f"""
+            <div class="timer-shell">
+              <div class="timer-label">{active_session['title']}</div>
+              <div class="timer-digits">{format_seconds(active_session['remaining_seconds'])}</div>
+              <p class="timer-copy">Stay inside the window. Close the checklist before the countdown closes.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        st.progress(
+            min(
+                1.0,
+                (
+                    sum(1 for item in active_session["checklist"] if item["done"])
+                    / max(1, len(active_session["checklist"]))
+                ),
+            )
+        )
+        st.caption(
+            f"{sum(1 for item in active_session['checklist'] if item['done'])} of {len(active_session['checklist'])} tasks complete"
+        )
+
+        st.markdown("#### Active checklist")
+        current_checklist = []
+        for idx, item in enumerate(active_session["checklist"]):
+            checked = st.checkbox(
+                item["title"],
+                value=bool(item["done"]),
+                key=f"pomodoro_item_{active_session['id']}_{idx}",
+            )
+            current_checklist.append({"title": item["title"], "done": checked})
+
+        current_signature = checklist_signature(current_checklist)
+        if current_signature != st.session_state.pomodoro_sync_signature:
+            try:
+                active_session = update_pomodoro_progress(active_session["id"], current_checklist)
+            except Exception as exc:
+                st.warning(f"Checklist progress could not be synced: {exc}")
+
+        if st.button("Finish Session Now", use_container_width=True):
+            try:
+                finish_pomodoro_session(active_session["id"], current_checklist)
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Could not finish Pomodoro session: {exc}")
+
+        if active_session["remaining_seconds"] <= 0 or active_session["is_expired"]:
+            try:
+                finish_pomodoro_session(active_session["id"], current_checklist)
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Could not auto-close Pomodoro window: {exc}")
+        else:
+            time.sleep(1)
+            st.rerun()
+
+    else:
+        with st.form("pomodoro_start_form"):
+            intro_cols = st.columns([2, 1])
+            title = intro_cols[0].text_input("Window name", value="Hackathon Focus Sprint")
+            duration_minutes = intro_cols[1].slider("Minutes", min_value=1, max_value=60, value=25)
+
+            st.markdown("#### Checklist for this sprint")
+            checklist_inputs = [
+                st.text_input(f"Focus item {idx + 1}", key=f"new_pomodoro_item_{idx}")
+                for idx in range(5)
+            ]
+            start_clicked = st.form_submit_button("Start Pomodoro Window", use_container_width=True)
+
+        if start_clicked:
+            checklist = [
+                {"title": item.strip(), "done": False}
+                for item in checklist_inputs
+                if item.strip()
+            ]
+            if not checklist:
+                st.error("Add at least one checklist item before starting the Pomodoro window.")
+            else:
+                try:
+                    response = api_request(
+                        "POST",
+                        "/pomodoro/start",
+                        json={
+                            "title": title.strip() or "Hackathon Focus Sprint",
+                            "duration_minutes": duration_minutes,
+                            "checklist": checklist,
+                        },
+                        timeout=15,
+                    )
+                    response.raise_for_status()
+                    payload = response.json()
+                    st.session_state.active_pomodoro = payload["session"]
+                    st.session_state.pomodoro_last_result = None
+                    st.session_state.pomodoro_sync_signature = checklist_signature(
+                        payload["session"]["checklist"]
+                    )
+                    st.session_state.pending_audio_base64 = payload.get("audio_base64")
+                    st.session_state.pomodoro_notice = payload.get("announcement")
+                    seed_checklist_state(payload["session"])
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Could not start Pomodoro session: {exc}")
+
+        last_result = st.session_state.pomodoro_last_result
+        if last_result and last_result.get("result"):
+            result = last_result["result"]
+            st.markdown(
+                f"""
+                <div class="result-shell">
+                  <div class="result-emoji">{result['rating_emoji']}</div>
+                  <h3>{result['rating_headline']}</h3>
+                  <p>{result['feedback_message']}</p>
+                  <p class="small-note">Completed {result['completed_items']} of {result['total_items']} checklist items. Pomodoro window closed.</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+with system_tab:
+    st.markdown("### System View")
+    system_cols = st.columns(2)
+
+    with system_cols[0]:
+        st.markdown("#### Deployment assumptions")
+        st.markdown(
+            """
+            - Backend is expected to run on Cloud Run.
+            - Pomodoro state is persisted through API calls, not long-running server sleep.
+            - Voice announcements are generated by Google Cloud Text-to-Speech.
+            """
+        )
+
+    with system_cols[1]:
+        st.markdown("#### Connected API")
+        st.code(API_BASE, language="text")
+        if health:
+            st.json(health)
+        else:
+            st.info("Health payload unavailable.")

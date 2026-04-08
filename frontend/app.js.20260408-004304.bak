@@ -1,0 +1,450 @@
+const config = window.__CRUXIA_CONFIG__ || {};
+const apiBase = (config.API_BASE || "").replace(/\/$/, "");
+
+const state = {
+  apiBase,
+  chatMessages: [
+    {
+      role: "assistant",
+      content:
+        "This workspace can help with tasks, scheduling, notes, and focused work sessions. Describe what you want to do.",
+      meta: "Ready",
+    },
+  ],
+  activePomodoro: null,
+  pomodoroResult: null,
+  timerInterval: null,
+};
+
+const elements = {
+  apiBase: document.getElementById("api-base"),
+  healthPill: document.getElementById("health-pill"),
+  overlays: Array.from(document.querySelectorAll(".window-overlay")),
+  openButtons: Array.from(document.querySelectorAll("[data-open-window]")),
+  closeButtons: Array.from(document.querySelectorAll("[data-close-window]")),
+  chatFeed: document.getElementById("chat-feed"),
+  chatForm: document.getElementById("chat-form"),
+  chatInput: document.getElementById("chat-input"),
+  clearChat: document.getElementById("clear-chat"),
+  promptChips: Array.from(document.querySelectorAll(".prompt-chip")),
+  pomodoroForm: document.getElementById("pomodoro-form"),
+  pomodoroTitle: document.getElementById("pomodoro-title"),
+  pomodoroDuration: document.getElementById("pomodoro-duration"),
+  pomodoroChecklist: document.getElementById("pomodoro-checklist"),
+  pomodoroState: document.getElementById("pomodoro-state"),
+  timerValue: document.getElementById("timer-value"),
+  timerSubtitle: document.getElementById("timer-subtitle"),
+  focusTitle: document.getElementById("focus-title"),
+  finishPomodoro: document.getElementById("finish-pomodoro"),
+  pomodoroResult: document.getElementById("pomodoro-result"),
+  revealItems: Array.from(document.querySelectorAll(".reveal, .cta-section")),
+};
+
+
+async function apiRequest(path, options = {}) {
+  if (!state.apiBase) {
+    throw new Error("CRUXIA_API_BASE is not configured.");
+  }
+
+  const response = await fetch(`${state.apiBase}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(body || `Request failed with status ${response.status}`);
+  }
+
+  return response.json();
+}
+
+
+function hydratePomodoroSession(session) {
+  if (!session) {
+    return null;
+  }
+
+  const remainingSeconds = Math.max(0, Number(session.remaining_seconds) || 0);
+
+  return {
+    ...session,
+    clientDeadlineMs: Date.now() + remainingSeconds * 1000,
+  };
+}
+
+
+function openWindow(id) {
+  const overlay = document.getElementById(id);
+  if (!overlay) {
+    return;
+  }
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+
+function closeAllWindows() {
+  elements.overlays.forEach((overlay) => {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+  });
+  document.body.style.overflow = "";
+}
+
+
+async function loadHealth() {
+  elements.apiBase.textContent = state.apiBase || "Not configured";
+
+  try {
+    const data = await apiRequest("/health");
+    elements.healthPill.textContent = `${data.status === "healthy" ? "Connected" : "Degraded"} · ${data.database}`;
+  } catch (error) {
+    elements.healthPill.textContent = "Backend unavailable";
+    addChatMessage("assistant", `Backend health check failed: ${error.message}`, "Error");
+  }
+}
+
+
+function renderChat() {
+  elements.chatFeed.innerHTML = "";
+
+  for (const message of state.chatMessages) {
+    const item = document.createElement("article");
+    item.className = `chat-message ${message.role}`;
+
+    const body = document.createElement("div");
+    body.textContent = message.content;
+    item.appendChild(body);
+
+    if (message.meta) {
+      const meta = document.createElement("small");
+      meta.className = "chat-meta";
+      meta.textContent = message.meta;
+      item.appendChild(meta);
+    }
+
+    elements.chatFeed.appendChild(item);
+  }
+
+  elements.chatFeed.scrollTop = elements.chatFeed.scrollHeight;
+}
+
+
+function addChatMessage(role, content, meta = "") {
+  state.chatMessages.push({ role, content, meta });
+  renderChat();
+}
+
+
+async function handleChatSubmit(event) {
+  event.preventDefault();
+  const prompt = elements.chatInput.value.trim();
+  if (!prompt) {
+    return;
+  }
+
+  addChatMessage("user", prompt, "Request");
+  elements.chatInput.value = "";
+  addChatMessage("assistant", "Working on that request...", "In progress");
+
+  try {
+    const payload = await apiRequest("/chat/", {
+      method: "POST",
+      body: JSON.stringify({ message: prompt }),
+    });
+
+    state.chatMessages.pop();
+    addChatMessage("assistant", payload.response, `${payload.agent_used} · ${payload.intent}`);
+  } catch (error) {
+    state.chatMessages.pop();
+    addChatMessage("assistant", `Request failed: ${error.message}`, "Error");
+  }
+}
+
+
+function playAudio(base64Audio) {
+  if (!base64Audio) {
+    return;
+  }
+
+  const audio = new Audio(`data:audio/mp3;base64,${base64Audio}`);
+  audio.play().catch(() => {});
+}
+
+
+function clearTimer() {
+  if (state.timerInterval) {
+    window.clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+
+function renderPomodoroResult(result) {
+  if (!result) {
+    elements.pomodoroResult.classList.add("hidden");
+    elements.pomodoroResult.innerHTML = "";
+    return;
+  }
+
+  elements.pomodoroResult.classList.remove("hidden");
+  elements.pomodoroResult.innerHTML = `
+    <strong>${result.rating_emoji} ${result.rating_headline}</strong>
+    <p>${result.feedback_message}</p>
+    <p>Completed ${result.completed_items} of ${result.total_items} checklist items.</p>
+  `;
+}
+
+
+function currentChecklistPayload() {
+  return Array.from(document.querySelectorAll(".checklist-item input[type='checkbox']")).map((checkbox) => ({
+    title: checkbox.dataset.title,
+    done: checkbox.checked,
+  }));
+}
+
+
+async function syncPomodoroProgress() {
+  if (!state.activePomodoro || state.activePomodoro.status !== "active") {
+    return;
+  }
+
+  try {
+    const payload = await apiRequest(`/pomodoro/${state.activePomodoro.id}/progress`, {
+      method: "PUT",
+      body: JSON.stringify({ checklist: currentChecklistPayload() }),
+    });
+    state.activePomodoro = hydratePomodoroSession(payload);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+
+function renderPomodoroChecklist() {
+  if (!state.activePomodoro) {
+    elements.pomodoroChecklist.className = "focus-checklist empty";
+    elements.pomodoroChecklist.textContent = "No active checklist yet.";
+    return;
+  }
+
+  elements.pomodoroChecklist.className = "focus-checklist";
+  elements.pomodoroChecklist.innerHTML = "";
+
+  for (const item of state.activePomodoro.checklist) {
+    const row = document.createElement("div");
+    row.className = "checklist-item";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = Boolean(item.done);
+    checkbox.dataset.title = item.title;
+    checkbox.addEventListener("change", syncPomodoroProgress);
+
+    const label = document.createElement("label");
+    label.textContent = item.title;
+
+    row.appendChild(checkbox);
+    row.appendChild(label);
+    elements.pomodoroChecklist.appendChild(row);
+  }
+}
+
+
+function renderPomodoroState() {
+  if (!state.activePomodoro) {
+    clearTimer();
+    elements.focusTitle.textContent = "A separate space for focused work.";
+    elements.pomodoroState.textContent = "Idle";
+    elements.pomodoroState.className = "focus-state idle";
+    elements.timerValue.textContent = "25:00";
+    elements.timerSubtitle.textContent = "Start a session to open the timer and checklist.";
+    renderPomodoroChecklist();
+    renderPomodoroResult(state.pomodoroResult);
+    return;
+  }
+
+  elements.focusTitle.textContent = state.activePomodoro.title;
+  renderPomodoroChecklist();
+
+  if (state.activePomodoro.status === "completed") {
+    clearTimer();
+    elements.pomodoroState.textContent = "Closed";
+    elements.pomodoroState.className = "focus-state done";
+    elements.timerValue.textContent = "Done";
+    elements.timerSubtitle.textContent = "The Pomodoro Window is closed.";
+    renderPomodoroResult(state.activePomodoro.result);
+    return;
+  }
+
+  elements.pomodoroState.textContent = "Running";
+  elements.pomodoroState.className = "focus-state live";
+  renderPomodoroResult(state.pomodoroResult);
+
+  const tick = () => {
+    const diffMs = state.activePomodoro.clientDeadlineMs - Date.now();
+    const remainingSeconds = Math.max(0, Math.ceil(diffMs / 1000));
+    elements.timerValue.textContent = formatSeconds(remainingSeconds);
+    elements.timerSubtitle.textContent = "Stay with the checklist until the session finishes.";
+
+    if (remainingSeconds <= 0) {
+      clearTimer();
+      finishPomodoro();
+    }
+  };
+
+  clearTimer();
+  tick();
+  state.timerInterval = window.setInterval(tick, 1000);
+}
+
+
+function formatSeconds(seconds) {
+  const safe = Math.max(0, Number(seconds) || 0);
+  const mins = String(Math.floor(safe / 60)).padStart(2, "0");
+  const secs = String(safe % 60).padStart(2, "0");
+  return `${mins}:${secs}`;
+}
+
+
+async function loadActivePomodoro() {
+  try {
+    const payload = await apiRequest("/pomodoro/active");
+    state.activePomodoro = hydratePomodoroSession(payload.session);
+    renderPomodoroState();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+
+async function startPomodoro(event) {
+  event.preventDefault();
+
+  const checklist = Array.from(document.querySelectorAll(".pomodoro-item-input"))
+    .map((input) => input.value.trim())
+    .filter(Boolean)
+    .slice(0, 5)
+    .map((item) => ({ title: item, done: false }));
+
+  if (!checklist.length) {
+    window.alert("Add at least one checklist item before starting the Pomodoro Window.");
+    return;
+  }
+
+  try {
+    const payload = await apiRequest("/pomodoro/start", {
+      method: "POST",
+      body: JSON.stringify({
+        title: elements.pomodoroTitle.value.trim() || "Deep Work Session",
+        duration_minutes: Number(elements.pomodoroDuration.value || 25),
+        checklist,
+      }),
+    });
+
+    state.activePomodoro = hydratePomodoroSession(payload.session);
+    state.pomodoroResult = null;
+    renderPomodoroState();
+    openWindow("focus-window");
+    playAudio(payload.audio_base64);
+  } catch (error) {
+    window.alert(`Could not start the Pomodoro Window: ${error.message}`);
+  }
+}
+
+
+async function finishPomodoro() {
+  if (!state.activePomodoro) {
+    return;
+  }
+
+  try {
+    const payload = await apiRequest(`/pomodoro/${state.activePomodoro.id}/finish`, {
+      method: "POST",
+      body: JSON.stringify({ checklist: currentChecklistPayload() }),
+    });
+
+    state.activePomodoro = hydratePomodoroSession(payload.session);
+    state.pomodoroResult = payload.session.result;
+    renderPomodoroState();
+    playAudio(payload.audio_base64);
+  } catch (error) {
+    window.alert(`Could not close the Pomodoro Window: ${error.message}`);
+  }
+}
+
+
+function setupRevealAnimations() {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+        }
+      });
+    },
+    { threshold: 0.18 }
+  );
+
+  elements.revealItems.forEach((item) => observer.observe(item));
+}
+
+
+function bindEvents() {
+  elements.openButtons.forEach((button) => {
+    button.addEventListener("click", () => openWindow(button.dataset.openWindow));
+  });
+
+  elements.closeButtons.forEach((button) => {
+    button.addEventListener("click", closeAllWindows);
+  });
+
+  elements.overlays.forEach((overlay) => {
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) {
+        closeAllWindows();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeAllWindows();
+    }
+  });
+
+  elements.chatForm.addEventListener("submit", handleChatSubmit);
+  elements.clearChat.addEventListener("click", () => {
+    state.chatMessages = [];
+    renderChat();
+  });
+
+  elements.promptChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      elements.chatInput.value = chip.dataset.prompt || "";
+      elements.chatInput.focus();
+    });
+  });
+
+  elements.pomodoroForm.addEventListener("submit", startPomodoro);
+  elements.finishPomodoro.addEventListener("click", finishPomodoro);
+}
+
+
+function init() {
+  elements.apiBase.textContent = state.apiBase || "Not configured";
+  renderChat();
+  renderPomodoroState();
+  bindEvents();
+  setupRevealAnimations();
+  loadHealth();
+  loadActivePomodoro();
+}
+
+
+init();

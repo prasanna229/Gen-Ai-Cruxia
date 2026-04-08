@@ -1,0 +1,402 @@
+const config = window.__CRUXIA_CONFIG__ || {};
+const apiBase = (config.API_BASE || "").replace(/\/$/, "");
+
+const state = {
+  apiBase,
+  chatMessages: [
+    {
+      role: "assistant",
+      content:
+        "Cruxia Command Center is online. Ask Commander to create tasks, schedule meetings, save notes, or summarize the system.",
+      meta: "System warm-up",
+    },
+  ],
+  activePomodoro: null,
+  pomodoroResult: null,
+  timerInterval: null,
+};
+
+const elements = {
+  healthPill: document.getElementById("health-pill"),
+  apiBase: document.getElementById("api-base"),
+  chatFeed: document.getElementById("chat-feed"),
+  chatForm: document.getElementById("chat-form"),
+  chatInput: document.getElementById("chat-input"),
+  clearChat: document.getElementById("clear-chat"),
+  pomodoroForm: document.getElementById("pomodoro-form"),
+  pomodoroTitle: document.getElementById("pomodoro-title"),
+  pomodoroDuration: document.getElementById("pomodoro-duration"),
+  pomodoroChecklist: document.getElementById("pomodoro-checklist"),
+  pomodoroState: document.getElementById("pomodoro-state"),
+  timerValue: document.getElementById("timer-value"),
+  timerSubtitle: document.getElementById("timer-subtitle"),
+  finishPomodoro: document.getElementById("finish-pomodoro"),
+  pomodoroResult: document.getElementById("pomodoro-result"),
+};
+
+
+function formatSeconds(seconds) {
+  const safe = Math.max(0, Number(seconds) || 0);
+  const mins = String(Math.floor(safe / 60)).padStart(2, "0");
+  const secs = String(safe % 60).padStart(2, "0");
+  return `${mins}:${secs}`;
+}
+
+
+function renderChat() {
+  elements.chatFeed.innerHTML = "";
+  for (const message of state.chatMessages) {
+    const item = document.createElement("article");
+    item.className = `chat-message ${message.role}`;
+
+    const body = document.createElement("div");
+    body.textContent = message.content;
+    item.appendChild(body);
+
+    if (message.meta) {
+      const meta = document.createElement("small");
+      meta.className = "chat-meta";
+      meta.textContent = message.meta;
+      item.appendChild(meta);
+    }
+
+    elements.chatFeed.appendChild(item);
+  }
+
+  elements.chatFeed.scrollTop = elements.chatFeed.scrollHeight;
+}
+
+
+function addChatMessage(role, content, meta = "") {
+  state.chatMessages.push({ role, content, meta });
+  renderChat();
+}
+
+
+async function apiRequest(path, options = {}) {
+  if (!state.apiBase) {
+    throw new Error("CRUXIA_API_BASE is not configured for the frontend.");
+  }
+
+  const response = await fetch(`${state.apiBase}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(body || `Request failed with status ${response.status}`);
+  }
+
+  return response.json();
+}
+
+
+async function loadHealth() {
+  elements.apiBase.textContent = state.apiBase || "Not configured";
+
+  try {
+    const data = await apiRequest("/health");
+    const label = `${data.status.toUpperCase()} · ${data.database} · ${data.ai_provider || "runtime"}`;
+    elements.healthPill.textContent = label;
+    elements.healthPill.className = `status-pill ${data.status === "healthy" ? "ok" : "warn"}`;
+  } catch (error) {
+    elements.healthPill.textContent = "Backend unavailable";
+    elements.healthPill.className = "status-pill warn";
+    addChatMessage("assistant", `Backend health check failed: ${error.message}`, "Connectivity issue");
+  }
+}
+
+
+async function handleChatSubmit(event) {
+  event.preventDefault();
+  const prompt = elements.chatInput.value.trim();
+  if (!prompt) {
+    return;
+  }
+
+  addChatMessage("user", prompt, "User command");
+  elements.chatInput.value = "";
+  addChatMessage("assistant", "Commander is routing the request...", "Working");
+
+  try {
+    const payload = await apiRequest("/chat/", {
+      method: "POST",
+      body: JSON.stringify({ message: prompt }),
+    });
+
+    state.chatMessages.pop();
+    addChatMessage(
+      "assistant",
+      payload.response,
+      `${payload.agent_used} · ${payload.intent}`
+    );
+  } catch (error) {
+    state.chatMessages.pop();
+    addChatMessage("assistant", `Request failed: ${error.message}`, "Error");
+  }
+}
+
+
+function playAudio(base64Audio) {
+  if (!base64Audio) {
+    return;
+  }
+
+  const audio = new Audio(`data:audio/mp3;base64,${base64Audio}`);
+  audio.play().catch(() => {});
+}
+
+
+function setPomodoroStatus(label, tone = "neutral") {
+  elements.pomodoroState.textContent = label;
+  elements.pomodoroState.className = `status-pill ${tone}`;
+}
+
+
+function renderPomodoroResult(result) {
+  if (!result) {
+    elements.pomodoroResult.classList.add("hidden");
+    elements.pomodoroResult.innerHTML = "";
+    return;
+  }
+
+  elements.pomodoroResult.classList.remove("hidden");
+  elements.pomodoroResult.innerHTML = `
+    <strong>${result.rating_emoji} ${result.rating_headline}</strong>
+    <p>${result.feedback_message}</p>
+    <p>Completed ${result.completed_items} of ${result.total_items} checklist items.</p>
+  `;
+}
+
+
+function currentChecklistPayload() {
+  const checkboxes = Array.from(document.querySelectorAll(".checklist-item input[type='checkbox']"));
+  return checkboxes.map((checkbox) => ({
+    title: checkbox.dataset.title,
+    done: checkbox.checked,
+  }));
+}
+
+
+async function syncPomodoroProgress() {
+  if (!state.activePomodoro || state.activePomodoro.status !== "active") {
+    return;
+  }
+
+  const checklist = currentChecklistPayload();
+  try {
+    const session = await apiRequest(`/pomodoro/${state.activePomodoro.id}/progress`, {
+      method: "PUT",
+      body: JSON.stringify({ checklist }),
+    });
+    state.activePomodoro = session;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+
+function renderPomodoroChecklist() {
+  if (!state.activePomodoro) {
+    elements.pomodoroChecklist.className = "pomodoro-checklist empty";
+    elements.pomodoroChecklist.textContent = "No active checklist yet.";
+    return;
+  }
+
+  elements.pomodoroChecklist.className = "pomodoro-checklist";
+  elements.pomodoroChecklist.innerHTML = "";
+
+  for (const item of state.activePomodoro.checklist) {
+    const row = document.createElement("div");
+    row.className = "checklist-item";
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = Boolean(item.done);
+    input.dataset.title = item.title;
+    input.addEventListener("change", () => {
+      syncPomodoroProgress();
+    });
+
+    const label = document.createElement("label");
+    label.textContent = item.title;
+
+    row.appendChild(input);
+    row.appendChild(label);
+    elements.pomodoroChecklist.appendChild(row);
+  }
+}
+
+
+function clearTimer() {
+  if (state.timerInterval) {
+    window.clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+
+function renderPomodoroState() {
+  if (!state.activePomodoro) {
+    clearTimer();
+    elements.timerValue.textContent = "25:00";
+    elements.timerSubtitle.textContent = "Start a window to activate the countdown.";
+    setPomodoroStatus("Idle", "neutral");
+    renderPomodoroChecklist();
+    return;
+  }
+
+  renderPomodoroChecklist();
+
+  if (state.activePomodoro.status === "completed") {
+    clearTimer();
+    setPomodoroStatus("Window Closed", "ok");
+    elements.timerValue.textContent = "Done";
+    elements.timerSubtitle.textContent = "Pomodoro window closed.";
+    renderPomodoroResult(state.activePomodoro.result);
+    return;
+  }
+
+  renderPomodoroResult(state.pomodoroResult);
+  setPomodoroStatus("Focus Live", "warn");
+
+  const tick = () => {
+    const diffMs = new Date(state.activePomodoro.ends_at).getTime() - Date.now();
+    const remainingSeconds = Math.max(0, Math.ceil(diffMs / 1000));
+    elements.timerValue.textContent = formatSeconds(remainingSeconds);
+    elements.timerSubtitle.textContent = `${state.activePomodoro.title} is in progress. Close the checklist before the window ends.`;
+
+    if (remainingSeconds <= 0) {
+      clearTimer();
+      finishPomodoro();
+    }
+  };
+
+  clearTimer();
+  tick();
+  state.timerInterval = window.setInterval(tick, 1000);
+}
+
+
+async function loadActivePomodoro() {
+  try {
+    const payload = await apiRequest("/pomodoro/active");
+    state.activePomodoro = payload.session;
+    if (state.activePomodoro && state.activePomodoro.result) {
+      state.pomodoroResult = state.activePomodoro.result;
+    }
+    renderPomodoroState();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+
+async function startPomodoro(event) {
+  event.preventDefault();
+  const title = elements.pomodoroTitle.value.trim() || "Hackathon Focus Sprint";
+  const duration = Number(elements.pomodoroDuration.value || 25);
+  const checklist = Array.from(document.querySelectorAll(".pomodoro-item-input"))
+    .map((input) => input.value.trim())
+    .filter(Boolean)
+    .slice(0, 5)
+    .map((item) => ({ title: item, done: false }));
+
+  if (!checklist.length) {
+    window.alert("Add at least one checklist item before starting the Pomodoro Window.");
+    return;
+  }
+
+  try {
+    const payload = await apiRequest("/pomodoro/start", {
+      method: "POST",
+      body: JSON.stringify({
+        title,
+        duration_minutes: duration,
+        checklist,
+      }),
+    });
+
+    state.activePomodoro = payload.session;
+    state.pomodoroResult = null;
+    renderPomodoroResult(null);
+    renderPomodoroState();
+    playAudio(payload.audio_base64);
+  } catch (error) {
+    window.alert(`Could not start Pomodoro Window: ${error.message}`);
+  }
+}
+
+
+async function finishPomodoro() {
+  if (!state.activePomodoro) {
+    return;
+  }
+
+  const checklist = currentChecklistPayload();
+  try {
+    const payload = await apiRequest(`/pomodoro/${state.activePomodoro.id}/finish`, {
+      method: "POST",
+      body: JSON.stringify({ checklist }),
+    });
+
+    state.activePomodoro = payload.session;
+    state.pomodoroResult = payload.session.result;
+    renderPomodoroState();
+    playAudio(payload.audio_base64);
+  } catch (error) {
+    window.alert(`Could not close Pomodoro Window: ${error.message}`);
+  }
+}
+
+
+function setupRevealAnimations() {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+        }
+      }
+    },
+    { threshold: 0.18 }
+  );
+
+  document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+}
+
+
+function bindEvents() {
+  elements.chatForm.addEventListener("submit", handleChatSubmit);
+  elements.clearChat.addEventListener("click", () => {
+    state.chatMessages = [];
+    renderChat();
+  });
+
+  document.querySelectorAll(".prompt-chip").forEach((button) => {
+    button.addEventListener("click", () => {
+      elements.chatInput.value = button.dataset.prompt || "";
+      elements.chatInput.focus();
+    });
+  });
+
+  elements.pomodoroForm.addEventListener("submit", startPomodoro);
+  elements.finishPomodoro.addEventListener("click", finishPomodoro);
+}
+
+
+function init() {
+  renderChat();
+  bindEvents();
+  setupRevealAnimations();
+  renderPomodoroState();
+  loadHealth();
+  loadActivePomodoro();
+}
+
+
+init();

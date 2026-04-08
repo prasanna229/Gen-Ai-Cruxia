@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Workspace</title>
+    <meta
+      name="description"
+      content="A workspace for tasks, scheduling, notes, and focused Pomodoro sessions."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="workspace-shell">
+      <aside class="workspace-sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">C</div>
+          <div class="brand-copy">
+            <strong>Cruxia</strong>
+            <span>Workspace</span>
+          </div>
+        </div>
+
+        <div class="sidebar-copy">
+          <h1>Work from one place.</h1>
+          <p>
+            This app combines task planning, calendar coordination, note capture, and focused
+            work sessions in one workspace.
+          </p>
+        </div>
+
+        <div class="sidebar-stack">
+          <article class="sidebar-card">
+            <span>What the app does</span>
+            <p>
+              It takes plain language input, routes it to the right workflow, and saves the result
+              across tasks, calendar, notes, and focus sessions.
+            </p>
+          </article>
+          <article class="sidebar-card">
+            <span>How to use it</span>
+            <p>
+              Start on Home to understand the workspace, use Command for natural-language actions,
+              and open Focus when you want a Pomodoro session.
+            </p>
+          </article>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="status-line">
+            <small>Backend</small>
+            <strong id="health-pill">Checking...</strong>
+          </div>
+          <div class="status-line">
+            <small>API</small>
+            <code id="api-base">Loading...</code>
+          </div>
+        </div>
+      </aside>
+
+      <div class="workspace-main">
+        <header class="workspace-header">
+          <nav class="workspace-nav">
+            <button class="nav-chip active" data-screen="home">Home</button>
+            <button class="nav-chip" data-screen="command">Command</button>
+            <button class="nav-chip" data-screen="focus">Pomodoro Window</button>
+          </nav>
+          <button id="home-focus-shortcut" class="primary-button">Start Focus Session</button>
+        </header>
+
+        <main class="screen-stack">
+          <section id="screen-home" class="screen active">
+            <div class="screen-intro">
+              <span class="eyebrow">Overview</span>
+              <h2>A personal workspace for planning, execution, and focus.</h2>
+              <p>
+                Use the workspace in three modes. Home explains what the app is for, Command lets
+                you operate it with natural language, and Pomodoro Window gives you a focused space
+                for timed work.
+              </p>
+            </div>
+
+            <div class="overview-grid">
+              <article class="panel-card overview-card">
+                <span class="panel-label">Tasks</span>
+                <h3>Track what needs to be done</h3>
+                <p>Create tasks, update them, and ask for summaries.</p>
+                <button class="text-button" data-open-screen="command" data-prefill="Show me my pending tasks">
+                  Open Command
+                </button>
+              </article>
+              <article class="panel-card overview-card">
+                <span class="panel-label">Schedule</span>
+                <h3>Keep meetings and plans in one flow</h3>
+                <p>Schedule events and check availability without leaving the app.</p>
+                <button class="text-button" data-open-screen="command" data-prefill="Schedule a 30 minute review tomorrow at 4 PM">
+                  Open Command
+                </button>
+              </article>
+              <article class="panel-card overview-card">
+                <span class="panel-label">Notes</span>
+                <h3>Capture decisions and search them later</h3>
+                <p>Save notes, retrieve them, and use them as project memory.</p>
+                <button class="text-button" data-open-screen="command" data-prefill="Save a note about today's main product decisions">
+                  Open Command
+                </button>
+              </article>
+            </div>
+
+            <div class="explain-grid">
+              <article class="panel-card explain-card">
+                <span class="panel-label">Command</span>
+                <h3>Natural-language workspace</h3>
+                <p>
+                  Tell the system what you want in plain English. It decides whether the request
+                  belongs to tasks, calendar, notes, or a general response.
+                </p>
+              </article>
+              <article class="panel-card explain-card">
+                <span class="panel-label">Pomodoro Window</span>
+                <h3>Dedicated focus mode</h3>
+                <p>
+                  Start with a short checklist, run the timer, and get a result at the end based on
+                  what you actually completed.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section id="screen-command" class="screen">
+            <div class="screen-intro">
+              <span class="eyebrow">Command</span>
+              <h2>Tell the workspace what you want done.</h2>
+              <p>
+                Use plain language to create tasks, schedule events, save notes, or ask for a
+                summary of what is already stored.
+              </p>
+            </div>
+
+            <div class="command-layout">
+              <article class="panel-card prompt-panel">
+                <h3>Common requests</h3>
+                <div class="prompt-list">
+                  <button class="prompt-chip" data-prompt="Create a task list for today with high priority items first">
+                    Plan today
+                  </button>
+                  <button class="prompt-chip" data-prompt="Schedule a project check-in tomorrow at 11 AM">
+                    Schedule meeting
+                  </button>
+                  <button class="prompt-chip" data-prompt="Save a note about the current product direction">
+                    Save note
+                  </button>
+                  <button class="prompt-chip" data-prompt="Show me a summary of my current tasks">
+                    Task summary
+                  </button>
+                </div>
+              </article>
+
+              <article class="panel-card chat-panel">
+                <div id="chat-feed" class="chat-feed"></div>
+                <form id="chat-form" class="chat-form">
+                  <textarea
+                    id="chat-input"
+                    rows="4"
+                    placeholder="Example: Create a high priority task to prepare tomorrow's slides."
+                  ></textarea>
+                  <div class="form-actions">
+                    <button id="clear-chat" class="secondary-button" type="button">Clear</button>
+                    <button class="primary-button" type="submit">Send</button>
+                  </div>
+                </form>
+              </article>
+            </div>
+          </section>
+
+          <section id="screen-focus" class="screen focus-screen">
+            <div class="screen-intro">
+              <span class="eyebrow">Pomodoro Window</span>
+              <h2>A separate space for focused work.</h2>
+              <p>
+                Add up to five items, start the timer, and stay with the checklist until the window
+                closes. At the end, the app gives you a result based on completion.
+              </p>
+            </div>
+
+            <div class="focus-layout">
+              <article class="panel-card focus-setup">
+                <h3>Set up the session</h3>
+                <form id="pomodoro-form" class="pomodoro-form">
+                  <label>
+                    Window title
+                    <input id="pomodoro-title" type="text" value="Deep Work Session" />
+                  </label>
+
+                  <label>
+                    Duration
+                    <select id="pomodoro-duration">
+                      <option value="15">15 minutes</option>
+                      <option value="25" selected>25 minutes</option>
+                      <option value="30">30 minutes</option>
+                      <option value="45">45 minutes</option>
+                    </select>
+                  </label>
+
+                  <div class="focus-inputs">
+                    <label><span>Item 1</span><input class="pomodoro-item-input" type="text" placeholder="Finish current feature" /></label>
+                    <label><span>Item 2</span><input class="pomodoro-item-input" type="text" placeholder="Review notes" /></label>
+                    <label><span>Item 3</span><input class="pomodoro-item-input" type="text" placeholder="Prepare next step" /></label>
+                    <label><span>Item 4</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+                    <label><span>Item 5</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+                  </div>
+
+                  <button class="primary-button" type="submit">Open Pomodoro Window</button>
+                </form>
+              </article>
+
+              <article class="focus-live">
+                <div class="focus-live-header">
+                  <div>
+                    <span class="panel-label">Active Session</span>
+                    <h3 id="focus-title">No session running</h3>
+                  </div>
+                  <span id="pomodoro-state" class="focus-state idle">Idle</span>
+                </div>
+
+                <div class="focus-timer-card">
+                  <div id="timer-value" class="timer-value">25:00</div>
+                  <p id="timer-subtitle">Start a session to open the Pomodoro Window.</p>
+                </div>
+
+                <div id="pomodoro-checklist" class="focus-checklist empty">
+                  No active checklist yet.
+                </div>
+
+                <div class="focus-actions">
+                  <button id="finish-pomodoro" class="secondary-button" type="button">
+                    Close Window
+                  </button>
+                </div>
+
+                <div id="pomodoro-result" class="focus-result hidden"></div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

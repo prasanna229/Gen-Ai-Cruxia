@@ -1,0 +1,66 @@
+<svg width="420" height="320" viewBox="0 0 420 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="crew-sky" x1="48" y1="36" x2="358" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F3FF"/>
+      <stop offset="1" stop-color="#FFF4EA"/>
+    </linearGradient>
+    <linearGradient id="crew-board" x1="156" y1="92" x2="280" y2="216" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EEF4FF"/>
+    </linearGradient>
+    <linearGradient id="crew-dress" x1="176" y1="134" x2="176" y2="258" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7093FF"/>
+      <stop offset="1" stop-color="#4B68D7"/>
+    </linearGradient>
+    <linearGradient id="crew-shirt" x1="94" y1="148" x2="94" y2="252" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF9B7B"/>
+      <stop offset="1" stop-color="#F16756"/>
+    </linearGradient>
+    <linearGradient id="crew-shirt-2" x1="314" y1="144" x2="314" y2="248" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD56F"/>
+      <stop offset="1" stop-color="#F4A83D"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="38" y="28" width="344" height="244" rx="34" fill="url(#crew-sky)"/>
+  <ellipse cx="210" cy="282" rx="138" ry="20" fill="#E7EEF9"/>
+
+  <circle cx="74" cy="68" r="16" fill="#B7E5D5"/>
+  <circle cx="344" cy="62" r="20" fill="#FFE39C"/>
+  <circle cx="332" cy="116" r="12" fill="#D7E2FF"/>
+
+  <rect x="148" y="88" width="132" height="110" rx="24" fill="url(#crew-board)"/>
+  <rect x="168" y="110" width="66" height="12" rx="6" fill="#DCE6FF"/>
+  <rect x="168" y="132" width="92" height="12" rx="6" fill="#DCE6FF"/>
+  <rect x="168" y="154" width="76" height="12" rx="6" fill="#DCE6FF"/>
+  <circle cx="264" cy="108" r="16" fill="#7E9BFF"/>
+  <path d="M264 100V116M256 108H272" stroke="white" stroke-width="5" stroke-linecap="round"/>
+
+  <g transform="translate(56 122)">
+    <circle cx="34" cy="22" r="18" fill="#F4C5A7"/>
+    <path d="M16 22C19 7 42 4 50 16V30H16V22Z" fill="#22365C"/>
+    <path d="M2 104C12 72 28 56 48 56C69 56 83 69 92 102L70 114L58 86L54 162H30L26 92L14 118L0 110L2 104Z" fill="url(#crew-shirt)"/>
+    <path d="M28 162L16 206H0L12 162H28Z" fill="#22365C"/>
+    <path d="M50 162L82 200H62L40 174L34 206H18L26 162H50Z" fill="#22365C"/>
+  </g>
+
+  <g transform="translate(156 98)">
+    <circle cx="44" cy="22" r="20" fill="#F3C8AF"/>
+    <path d="M24 20C28 3 56 -1 65 16V31H24V20Z" fill="#16284B"/>
+    <path d="M0 112C12 73 34 54 64 54C95 54 116 73 128 112L101 126L86 92L84 190H60L57 116L42 154L12 136L0 112Z" fill="url(#crew-dress)"/>
+    <path d="M61 190L32 222H8L38 184L61 190Z" fill="#F5B546"/>
+    <path d="M83 190L118 222H142L106 182L83 190Z" fill="#F5B546"/>
+    <circle cx="128" cy="48" r="14" fill="#FF9FBA"/>
+    <path d="M128 40V56M120 48H136" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(286 126)">
+    <circle cx="28" cy="20" r="17" fill="#F4C6A5"/>
+    <path d="M12 19C16 5 37 3 45 15V28H12V19Z" fill="#22355A"/>
+    <path d="M0 98C9 69 24 56 44 56C63 56 77 67 87 96L67 106L57 84L55 154H31L29 94L17 120L2 111L0 98Z" fill="url(#crew-shirt-2)"/>
+    <path d="M31 154L16 198H0L13 154H31Z" fill="#22355A"/>
+    <path d="M51 154L82 192H61L40 168L36 198H20L24 154H51Z" fill="#22355A"/>
+    <circle cx="-6" cy="64" r="11" fill="#FF7B69"/>
+    <path d="M-6 58V70M-12 64H0" stroke="white" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,41 @@
+version: '3.9'
+
+services:
+  # ── PostgreSQL Database ────────────────────────────────
+  db:
+    image: postgres:15
+    container_name: aetherflow-db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: aetherflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d aetherflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── AetherFlow API ─────────────────────────────────────
+  api:
+    build: .
+    container_name: aetherflow-api
+    restart: always
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:password@db:5432/aetherflow
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./app:/app/app  # Hot reload in dev
+
+volumes:
+  postgres_data:

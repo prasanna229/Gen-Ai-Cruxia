@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How Cruxia Works</title>
+    <meta
+      name="description"
+      content="A simple explanation of the Cruxia product flow."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-info" data-page="how-it-works">
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>How It Works</small>
+          </span>
+        </a>
+
+        <nav class="topnav" aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/pomodoro">Pomodoro</a>
+        </nav>
+      </header>
+
+      <main class="page-main info-main">
+        <section class="info-shell reveal">
+          <div class="info-copy">
+            <span class="panel-kicker">How it works</span>
+            <h1>One command surface, one timer surface.</h1>
+            <p>
+              Cruxia keeps the product simple. Home is where you type commands. Pomodoro is where
+              you run a timer. The extra explanation lives here instead of crowding the working
+              pages.
+            </p>
+          </div>
+
+          <div class="info-grid">
+            <article class="info-card">
+              <h2>1. Start on Home</h2>
+              <p>
+                Use the command window to create tasks, save notes, or ask for calendar updates in
+                plain language.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <h2>2. Move to Pomodoro</h2>
+              <p>
+                Open the timer page when you are ready to focus. It stays centered on the timer
+                without extra tabs or side panels.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <h2>3. Keep the UI clean</h2>
+              <p>
+                The top bar stays limited to Home and Pomodoro so the main flow stays obvious.
+              </p>
+            </article>
+          </div>
+
+          <div class="info-footer">
+            <button class="hero-button primary" type="button" data-nav-target="/">
+              Back Home
+            </button>
+            <button class="hero-button secondary" type="button" data-nav-target="/pomodoro">
+              Open Pomodoro
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

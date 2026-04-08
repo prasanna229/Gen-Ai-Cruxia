@@ -1,0 +1,35 @@
+import streamlit as st
+import requests
+
+# YOUR BACKEND URL
+API_BASE = "https://aetherflow-884586539269.us-central1.run.app"
+
+st.set_page_config(page_title="AetherFlow MAS", page_icon="🧠", layout="wide")
+
+st.title("🧠 AetherFlow Multi-Agent System")
+st.caption("Orchestrator | TaskMaster | Chronos | DataVault")
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+if prompt := st.chat_input("Ask the Orchestrator..."):
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    with st.chat_message("assistant"):
+        with st.spinner("🤖 Orchestrator is thinking..."):
+            try:
+                response = requests.post(f"{API_BASE}/chat/", json={"message": prompt})
+                if response.status_code == 200:
+                    reply = response.json().get("response", "No response.")
+                    st.markdown(reply)
+                    st.session_state.messages.append({"role": "assistant", "content": reply})
+                else:
+                    st.error(f"Backend Error: {response.status_code}")
+            except Exception as e:
+                st.error(f"Connection failed: {e}")

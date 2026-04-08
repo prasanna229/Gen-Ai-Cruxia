@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Workspace</title>
+    <meta
+      name="description"
+      content="A workspace for tasks, scheduling, notes, and focused Pomodoro sessions."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <header class="topbar">
+        <a class="brand" href="#home">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Workspace</small>
+          </span>
+        </a>
+
+        <nav class="topnav">
+          <a href="#home">Home</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#workspace-sections">Workspace</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">Checking backend...</span>
+          <button class="nav-button ghost" data-open-window="command-window">Open Command</button>
+          <button class="nav-button primary" data-open-window="focus-window">Pomodoro Window</button>
+        </div>
+      </header>
+
+      <main id="home">
+        <section class="hero reveal">
+          <div class="hero-copy">
+            <span class="eyebrow">Tasks, schedule, notes, and focus</span>
+            <h1>One place to plan the work and do the work.</h1>
+            <p class="hero-text">
+              Cruxia Workspace combines natural-language commands, structured planning, and a
+              dedicated Pomodoro Window so the app feels like a product, not a raw backend.
+            </p>
+
+            <div class="hero-actions">
+              <button class="hero-button primary" data-open-window="command-window">Open Command</button>
+              <button class="hero-button secondary" data-open-window="focus-window">Start Focus Session</button>
+            </div>
+
+            <div class="hero-metrics">
+              <article class="metric-card">
+                <span>Workspace</span>
+                <strong>Tasks + Calendar + Notes</strong>
+              </article>
+              <article class="metric-card">
+                <span>Focus mode</span>
+                <strong>Dedicated Pomodoro Window</strong>
+              </article>
+              <article class="metric-card">
+                <span>Interaction</span>
+                <strong>Natural language + saved state</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="hero-stage">
+            <div class="stage-card stage-card-primary float-slow">
+              <span class="card-kicker">Today</span>
+              <h3>What the app is doing</h3>
+              <ul>
+                <li>Tracks tasks and progress</li>
+                <li>Schedules events from plain language</li>
+                <li>Saves notes and retrieves them later</li>
+              </ul>
+            </div>
+
+            <div class="stage-card stage-card-command float-fast">
+              <span class="card-kicker">Command</span>
+              <p>“Schedule a planning session tomorrow at 2 PM and save a note about the agenda.”</p>
+            </div>
+
+            <div class="stage-card stage-card-focus pulse-card">
+              <span class="card-kicker">Pomodoro Window</span>
+              <div class="focus-preview">
+                <div class="focus-ring"></div>
+                <div class="focus-copy">
+                  <strong>25:00</strong>
+                  <small>Checklist-driven focus session</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-card stage-card-note float-medium">
+              <span class="card-kicker">Notes</span>
+              <p>Keep decisions, summaries, and quick memory in the same workspace.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="trust-band reveal">
+          <div class="trust-item">
+            <span>What the app is</span>
+            <strong>A daily work workspace</strong>
+          </div>
+          <div class="trust-item">
+            <span>What the app is not</span>
+            <strong>Just a JSON API page</strong>
+          </div>
+          <div class="trust-item api-item">
+            <span>Connected backend</span>
+            <code id="api-base">Loading...</code>
+          </div>
+        </section>
+
+        <section id="workspace-sections" class="section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Workspace Areas</span>
+            <h2>Clear pieces, each with a simple job.</h2>
+            <p>
+              The workspace is organized around three experiences so it is easy to understand at a
+              glance and easy to operate live.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-number">01</span>
+              <h3>Home</h3>
+              <p>Explains what the app does and gives quick entry points into the main actions.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-number">02</span>
+              <h3>Command</h3>
+              <p>Accepts natural language and routes it to tasks, calendar, notes, or summary flows.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-number">03</span>
+              <h3>Pomodoro Window</h3>
+              <p>Opens as its own focused surface with timer, checklist, voice cues, and a result.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="how-it-works" class="section flow-section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">How It Works</span>
+            <h2>Use it like a workspace, not like infrastructure.</h2>
+          </div>
+
+          <div class="flow-grid">
+            <article class="flow-card">
+              <span>Step 1</span>
+              <h3>Tell it what you need</h3>
+              <p>Describe the task, meeting, or note in normal language.</p>
+            </article>
+            <article class="flow-card">
+              <span>Step 2</span>
+              <h3>Let the right workflow respond</h3>
+              <p>The system routes the request to the right operation and saves the result.</p>
+            </article>
+            <article class="flow-card">
+              <span>Step 3</span>
+              <h3>Switch into focus mode</h3>
+              <p>Open the Pomodoro Window when it is time to execute on a short checklist.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="cta-section reveal">
+          <div class="cta-card">
+            <div>
+              <span class="eyebrow">Ready</span>
+              <h2>Open the workspace and start using it.</h2>
+            </div>
+            <div class="cta-actions">
+              <button class="hero-button primary" data-open-window="command-window">Open Command</button>
+              <button class="hero-button secondary" data-open-window="focus-window">Open Pomodoro Window</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="command-window" class="window-overlay" aria-hidden="true">
+        <div class="window-panel command-panel">
+          <div class="window-header">
+            <div>
+              <span class="eyebrow">Command</span>
+              <h2>Tell the workspace what you want done.</h2>
+            </div>
+            <button class="window-close" data-close-window>&times;</button>
+          </div>
+
+          <div class="prompt-row">
+            <button class="prompt-chip" data-prompt="Create a task list for today with high priority items first">
+              Plan today
+            </button>
+            <button class="prompt-chip" data-prompt="Schedule a project review tomorrow at 11 AM">
+              Schedule review
+            </button>
+            <button class="prompt-chip" data-prompt="Save a note about the current product direction">
+              Save note
+            </button>
+            <button class="prompt-chip" data-prompt="Show me a summary of my current tasks">
+              Task summary
+            </button>
+          </div>
+
+          <div id="chat-feed" class="chat-feed"></div>
+
+          <form id="chat-form" class="chat-form">
+            <textarea
+              id="chat-input"
+              rows="4"
+              placeholder="Example: Create a task to prepare tomorrow's planning notes and schedule a review at 4 PM."
+            ></textarea>
+            <div class="chat-actions">
+              <button id="clear-chat" class="hero-button secondary" type="button">Clear</button>
+              <button class="hero-button primary" type="submit">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="focus-window" class="window-overlay" aria-hidden="true">
+        <div class="window-panel focus-panel">
+          <div class="window-header">
+            <div>
+              <span class="eyebrow">Pomodoro Window</span>
+              <h2 id="focus-title">A separate space for focused work.</h2>
+            </div>
+            <button class="window-close" data-close-window>&times;</button>
+          </div>
+
+          <div class="focus-grid">
+            <article class="focus-setup-card">
+              <h3>Set up the session</h3>
+              <form id="pomodoro-form" class="pomodoro-form">
+                <label>
+                  Window title
+                  <input id="pomodoro-title" type="text" value="Deep Work Session" />
+                </label>
+
+                <label>
+                  Duration
+                  <select id="pomodoro-duration">
+                    <option value="15">15 minutes</option>
+                    <option value="25" selected>25 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                  </select>
+                </label>
+
+                <div class="focus-inputs">
+                  <label><span>Item 1</span><input class="pomodoro-item-input" type="text" placeholder="Finish the main task" /></label>
+                  <label><span>Item 2</span><input class="pomodoro-item-input" type="text" placeholder="Review the next step" /></label>
+                  <label><span>Item 3</span><input class="pomodoro-item-input" type="text" placeholder="Capture important notes" /></label>
+                  <label><span>Item 4</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+                  <label><span>Item 5</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+                </div>
+
+                <button class="hero-button primary" type="submit">Open Pomodoro Window</button>
+              </form>
+            </article>
+
+            <article class="focus-live-card">
+              <div class="focus-status-row">
+                <span id="pomodoro-state" class="focus-state idle">Idle</span>
+                <small id="timer-subtitle">Start a session to open the timer and checklist.</small>
+              </div>
+
+              <div class="timer-card">
+                <div class="timer-glow"></div>
+                <div id="timer-value" class="timer-value">25:00</div>
+              </div>
+
+              <div id="pomodoro-checklist" class="focus-checklist empty">
+                No active checklist yet.
+              </div>
+
+              <div class="focus-actions">
+                <button id="finish-pomodoro" class="hero-button secondary" type="button">Close Window</button>
+              </div>
+
+              <div id="pomodoro-result" class="focus-result hidden"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

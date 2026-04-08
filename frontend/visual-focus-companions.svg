@@ -1,0 +1,46 @@
+<svg width="320" height="250" viewBox="0 0 320 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="focus-bg" x1="52" y1="28" x2="262" y2="212" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EEF4FF"/>
+      <stop offset="1" stop-color="#FFF2E8"/>
+    </linearGradient>
+    <linearGradient id="focus-top" x1="182" y1="48" x2="182" y2="170" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7DA0FF"/>
+      <stop offset="1" stop-color="#5373E1"/>
+    </linearGradient>
+    <linearGradient id="focus-tomato" x1="246" y1="108" x2="246" y2="196" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD48C"/>
+      <stop offset="1" stop-color="#FF7A62"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="28" y="22" width="264" height="186" rx="28" fill="url(#focus-bg)"/>
+  <ellipse cx="166" cy="220" rx="112" ry="16" fill="#E6EDFA"/>
+
+  <rect x="62" y="94" width="82" height="60" rx="18" fill="#FFFFFF"/>
+  <rect x="76" y="112" width="46" height="8" rx="4" fill="#DDE6FF"/>
+  <rect x="76" y="128" width="54" height="8" rx="4" fill="#DDE6FF"/>
+  <circle cx="74" cy="116" r="5" fill="#58B694"/>
+  <circle cx="74" cy="132" r="5" fill="#FF8B74"/>
+
+  <g transform="translate(136 58)">
+    <circle cx="34" cy="20" r="16" fill="#F5C7A9"/>
+    <path d="M18 20C22 7 43 4 50 15V28H18V20Z" fill="#1C3057"/>
+    <path d="M8 102C17 72 31 58 51 58C72 58 86 70 95 100L74 112L63 89L60 156H36L33 100L20 124L3 116L8 102Z" fill="url(#focus-top)"/>
+    <path d="M36 156L20 196H4L18 156H36Z" fill="#1C3057"/>
+    <path d="M58 156L94 186H74L52 166L48 196H32L36 156H58Z" fill="#1C3057"/>
+    <rect x="66" y="66" width="62" height="76" rx="18" fill="#FFFFFF"/>
+    <rect x="80" y="82" width="28" height="8" rx="4" fill="#DCE7FF"/>
+    <rect x="80" y="98" width="36" height="8" rx="4" fill="#DCE7FF"/>
+    <rect x="80" y="114" width="24" height="8" rx="4" fill="#DCE7FF"/>
+  </g>
+
+  <g transform="translate(210 104)">
+    <circle cx="36" cy="36" r="46" fill="url(#focus-tomato)"/>
+    <path d="M32 0L24 -10L36 -6L46 -14L44 0H32Z" fill="#4C9F63"/>
+    <circle cx="24" cy="30" r="4" fill="#1B2946"/>
+    <circle cx="48" cy="30" r="4" fill="#1B2946"/>
+    <path d="M22 48C26 55 46 55 50 48" stroke="#1B2946" stroke-width="4" stroke-linecap="round"/>
+    <rect x="8" y="68" width="56" height="18" rx="9" fill="rgba(255,255,255,0.55)"/>
+  </g>
+</svg>

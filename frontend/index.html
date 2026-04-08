@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Home</title>
+    <meta
+      name="description"
+      content="A command-led home workspace with richer static visuals, quick prompts, and a clear route into Pomodoro."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-home" data-page="home">
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Command Home</small>
+          </span>
+        </a>
+
+        <nav class="topnav" aria-label="Primary">
+          <a href="/" aria-current="page">Home</a>
+          <a href="/pomodoro">Pomodoro</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">Checking system...</span>
+          <small id="api-base" class="system-mode">Checking setup...</small>
+        </div>
+      </header>
+
+      <main class="page-main home-main">
+        <section class="command-surface reveal">
+          <div class="command-surface-header">
+            <div class="command-copy">
+              <span class="panel-kicker">Home</span>
+              <h1>Command window</h1>
+              <p>
+                Use one clear surface to create tasks, save notes, update your calendar, and jump into a
+                focused Pomodoro session when it is time to execute.
+              </p>
+            </div>
+
+            <div class="command-surface-meta">
+              <button class="hero-button secondary" type="button" data-nav-target="/how-it-works">
+                How it works
+              </button>
+              <button class="hero-button ghost-light" type="button" data-nav-target="/pomodoro">
+                Open Pomodoro
+              </button>
+            </div>
+          </div>
+
+          <div class="home-layout">
+            <div class="command-workbench">
+              <div class="prompt-row">
+                <button class="prompt-chip" data-prompt="Create a task list for today with high priority items first">
+                  Plan today
+                </button>
+                <button class="prompt-chip" data-prompt="Schedule a project review tomorrow at 11 AM">
+                  Schedule review
+                </button>
+                <button class="prompt-chip" data-prompt="Save a note about the current product direction">
+                  Save note
+                </button>
+                <button class="prompt-chip" data-prompt="Show me a summary of my current tasks">
+                  Task summary
+                </button>
+              </div>
+
+              <div id="chat-feed" class="chat-feed" aria-live="polite"></div>
+
+              <form id="chat-form" class="chat-form">
+                <textarea
+                  id="chat-input"
+                  rows="5"
+                  placeholder="Example: Create a task to prepare tomorrow's planning notes and schedule a review at 4 PM."
+                ></textarea>
+                <div class="chat-actions">
+                  <button id="clear-chat" class="hero-button secondary" type="button">Clear</button>
+                  <button class="hero-button primary" type="submit">Send</button>
+                </div>
+              </form>
+            </div>
+
+            <aside class="home-rail" aria-label="Workspace visual guide">
+              <article class="visual-card" aria-hidden="true">
+                <div class="sticker-cloud" aria-hidden="true">
+                  <span>Tasks</span>
+                  <span>Calendar</span>
+                  <span>Notes</span>
+                  <span>Focus</span>
+                </div>
+
+                <img class="illustration-asset" src="./visual-home-crew.svg" alt="" />
+              </article>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/gen-ai-491408/aetherflow', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/gen-ai-491408/aetherflow']
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      [
+        'run', 'deploy', 'aetherflow',
+        '--image', 'gcr.io/gen-ai-491408/aetherflow',
+        '--region', 'us-central1',
+        '--platform', 'managed',
+        '--allow-unauthenticated',
+        '--add-cloudsql-instances', 'gen-ai-491408:us-central1:aetherflow-db',
+        '--set-env-vars',
+        'DATABASE_URL=postgresql+asyncpg://postgres:ArtherDB123@/aetherflow?host=/cloudsql/gen-ai-491408:us-central1:aetherflow-db,GOOGLE_API_KEY=AIzaSyA2NZl1zFwG0O4uc87bYRdFw5zl_NElghE'
+      ]
+
+images:
+  - 'gcr.io/gen-ai-491408/aetherflow'

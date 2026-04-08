@@ -1,0 +1,187 @@
+# Agents Build Log
+
+## 2026-04-07 19:19:20 IST
+- Agent: Codex (GPT-5)
+- Intent: Upgrade the hackathon frontend, rebrand the demo surface, add a Pomodoro Window with checklist scoring and Google Cloud voice announcements, and align runtime behavior toward Google Cloud services.
+- Files:
+  - `frontend/app.py`
+  - `frontend/app.py.20260407-184416.bak`
+  - `app/routers/pomodoro.py`
+  - `app/utils/pomodoro.py`
+  - `app/utils/tts.py`
+  - `app/models/enums.py`
+  - `app/models/models.py`
+  - `app/models/schemas.py`
+  - `app/models/crud.py`
+  - `app/models/database.py`
+  - `app/config.py`
+  - `app/main.py`
+  - `app/routers/health.py`
+  - `app/agents/orchestrator.py`
+  - `app/agents/datavault.py`
+  - `app/utils/ai_client.py`
+  - `app/utils/prompts.py`
+  - `README.md`
+  - `pyproject.toml`
+  - `requirements.txt`
+  - `tests/test_api.py`
+  - `tests/test_pomodoro.py`
+- Tests:
+  - `uv run python -m py_compile app/main.py app/routers/pomodoro.py app/utils/pomodoro.py app/utils/tts.py frontend/app.py tests/test_pomodoro.py`
+  - `uv run --extra dev pytest tests/test_pomodoro.py -v`
+  - `uv run --extra dev pytest tests/test_orchestrator.py -v`
+  - `uv run --extra dev pytest tests/test_api.py::TestHealthEndpoints::test_root_endpoint -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Regression found during self-verification: `OrchestratorAgent.get_agent_status()` assumed `ai_enabled` existed even when the object was partially constructed in tests. Fixed by using `getattr`.
+  - Packaging mismatch found during self-verification: `python-multipart` was available in `requirements.txt` but missing from `pyproject.toml`, which blocked `uv --extra dev` API imports. Fixed by adding it to project dependencies.
+- Decision:
+  - Implementation and targeted verification completed.
+  - Independent reviewer feedback and a security review of the existing `cloudbuild.yaml` secret handling are still pending before calling this merge-worthy.
+
+## 2026-04-07 22:36:06 IST
+- Agent: Codex (GPT-5)
+- Intent: Replace the Streamlit frontend with a polished static Cloud Run frontend closer to the user’s visual reference, while preserving backend integration for chat and Pomodoro flows.
+- Files:
+  - `frontend/Dockerfile`
+  - `frontend/Dockerfile.20260407-222342.bak`
+  - `frontend/server.py`
+  - `frontend/index.html`
+  - `frontend/styles.css`
+  - `frontend/app.js`
+- Tests:
+  - `uv run python -m py_compile frontend/server.py`
+  - Local elevated smoke check: `python3 server.py`
+  - Local elevated HTTP checks: `curl -I http://127.0.0.1:8080/`
+  - Local elevated HTTP checks: `curl -s http://127.0.0.1:8080/config.js`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Local smoke showed the static frontend serves correctly and injects runtime config via `/config.js`.
+- Decision:
+  - Frontend runtime is now suitable for Cloud Run as a standalone static app.
+  - Next human step is redeploying `frontend/` with `CRUXIA_API_BASE` set to the working API URL.
+
+## 2026-04-07 23:05:36 IST
+- Agent: Codex (GPT-5)
+- Intent: Reshape the product around a clearer user-facing model, remove hackathon/demo framing, and separate Pomodoro into its own focused screen inside the frontend.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260407-225859.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260407-225859.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260407-225859.bak`
+  - `frontend/app.py`
+  - `frontend/app.py.20260407-225859.bak`
+  - `frontend/server.py.20260407-225859.bak`
+  - `app/config.py`
+  - `app/main.py`
+  - `app/routers/health.py`
+  - `app/agents/orchestrator.py`
+  - `app/agents/datavault.py`
+  - `app/utils/prompts.py`
+  - `app/utils/ai_client.py`
+  - `README.md`
+  - `tests/test_api.py`
+- Tests:
+  - `rg -n "hackathon|Hackathon|mission control|Command Center" frontend/index.html frontend/styles.css frontend/app.js frontend/app.py app/main.py app/routers/health.py app/agents/orchestrator.py app/utils/prompts.py app/utils/ai_client.py README.md tests/test_api.py app/config.py`
+  - `uv run python -m py_compile frontend/server.py frontend/app.py app/main.py app/routers/health.py app/agents/orchestrator.py`
+  - Local elevated smoke check: `python3 server.py`
+  - Local elevated HTTP checks: `curl -I http://127.0.0.1:8080/`
+  - Local elevated HTTP checks: `curl -s http://127.0.0.1:8080/ | sed -n '1,40p'`
+  - `uv run --extra dev pytest tests/test_api.py::TestHealthEndpoints::test_root_endpoint -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The active frontend now describes the product in user terms: Home, Command, and Pomodoro Window.
+  - The old Streamlit app remains only as a placeholder marker so the frontend directory no longer contains two competing active implementations.
+- Decision:
+  - The frontend now explains the product clearly and presents Pomodoro as a separate focused area.
+  - Independent reviewer feedback is still pending before calling the overall work merge-worthy.
+
+## 2026-04-07 23:24:27 IST
+- Agent: Codex (GPT-5)
+- Intent: Redesign the frontend again toward a softer premium landing-page feel with stronger animation, closer to the user’s visual reference, while preserving Home, Command, and Pomodoro behavior.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260407-231605.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260407-231605.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260407-231605.bak`
+- Tests:
+  - Local elevated smoke check: `python3 server.py`
+  - Local elevated HTTP check: `curl -I http://127.0.0.1:8080/`
+  - Local elevated markup check: `curl -s http://127.0.0.1:8080/ | sed -n '1,80p'`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The frontend now uses animated ambient backgrounds, floating hero cards, reveal transitions, animated overlays, and a more premium product-style structure.
+  - A mistaken attempt was made to run `py_compile` against `frontend/app.js`; this was a verification mistake, not a product issue, and the real smoke check was completed through the local HTTP server.
+- Decision:
+  - The frontend is ready for another Cloud Run redeploy and should look materially closer to the requested direction.
+  - Visual review in the browser is still the key remaining check before calling the redesign final.
+
+## 2026-04-07 23:57:46 IST
+- Agent: Codex (GPT-5)
+- Intent: Fix the Pomodoro timer so it waits for the full session duration instead of closing immediately.
+- Files:
+  - `frontend/app.js`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run --extra dev pytest tests/test_pomodoro.py -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Root cause was frontend time handling: the browser parsed backend `ends_at` values as local time, which could make new sessions appear instantly expired.
+  - Fix changed the countdown to use backend `remaining_seconds` as the source of truth and derive a client deadline from that value.
+- Decision:
+  - Frontend must be redeployed for the timer fix to take effect.
+
+## 2026-04-08 00:46:57 IST
+- Agent: Codex (GPT-5)
+- Intent: Clean up Command window responses so task and note results render as readable workspace text instead of raw markdown-like blobs.
+- Files:
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-004304.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-004304.bak`
+  - `app/agents/taskmaster.py`
+  - `app/agents/datavault.py`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-004304.bak`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run python -m py_compile app/agents/taskmaster.py app/agents/datavault.py`
+  - `uv run --extra dev pytest tests/test_orchestrator.py -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Root cause was a combination of frontend plain-text rendering and backend markdown-heavy response strings.
+  - The datavault fallback title extraction was also forcing `.title()` casing, which produced unnatural saved note titles.
+- Decision:
+  - Frontend now preserves line breaks and strips simple markdown markers before display.
+  - Task and note responses now use plain readable workspace text and note-title casing is preserved more naturally.
+
+## 2026-04-08 13:47:02 IST
+- Agent: Codex (GPT-5)
+- Intent: Recheck missing functionality coverage, clean up calendar command responses, add deterministic command-flow tests, and add a read-only deployed smoke path.
+- Files:
+  - `app/agents/chronos.py`
+  - `app/agents/datavault.py`
+  - `app/agents/taskmaster.py`
+  - `tests/test_agents.py`
+  - `tests/test_api.py`
+  - `tests/test_frontend_server.py`
+  - `scripts/smoke_deploy.py`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-010000.bak`
+- Tests:
+  - `uv run python -m py_compile app/agents/taskmaster.py app/agents/datavault.py app/agents/chronos.py tests/test_agents.py tests/test_api.py tests/test_frontend_server.py scripts/smoke_deploy.py`
+  - `uv run --extra dev pytest tests/test_agents.py -v tests/test_api.py -v tests/test_frontend_server.py -v`
+  - `uv run --extra dev pytest tests/test_api.py::TestCalendarEndpoints::test_list_events -v`
+  - `python3 scripts/smoke_deploy.py --frontend-url https://cruxia-frontend-884586539269.us-central1.run.app --api-url https://cruxia-api-884586539269.us-central1.run.app`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Local API tests were originally coupled to a live local Postgres instance; the suite was updated to use deterministic mocks for functionality checks.
+  - Read-only deployed smoke passed for frontend root/config and API health/agents, but it does not exercise live write flows like creating tasks, notes, or events.
+- Decision:
+  - Calendar responses now match the cleaner plain-text workspace format used by tasks and notes.
+  - Command-flow and frontend-server coverage now exist locally and are runnable without a local Postgres service.
+  - Live write-based smoke would require separate human approval because it would create test data on the deployed app.

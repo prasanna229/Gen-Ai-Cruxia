@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Pomodoro</title>
+    <meta
+      name="description"
+      content="A focused Pomodoro page with a compact timer, clear controls, and cleaner finish feedback."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-pomodoro" data-page="pomodoro">
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Pomodoro</small>
+          </span>
+        </a>
+
+        <nav class="topnav" aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/pomodoro" aria-current="page">Pomodoro</a>
+        </nav>
+      </header>
+
+      <main class="page-main pomodoro-main">
+        <section class="timer-shell reveal">
+          <div class="timer-shell-header">
+            <div>
+              <span class="panel-kicker">Pomodoro</span>
+              <h1 id="focus-title">Focus Session</h1>
+              <div class="focus-session-status">
+                <span id="pomodoro-state" class="focus-state idle">Idle</span>
+                <small id="timer-subtitle">Choose a duration and start when ready.</small>
+              </div>
+            </div>
+
+            <button class="hero-button secondary" type="button" data-nav-target="/how-it-works">
+              How it works
+            </button>
+          </div>
+
+          <form id="pomodoro-form" class="timer-controls">
+            <label class="duration-field">
+              Duration
+              <select id="pomodoro-duration">
+                <option value="15">15 minutes</option>
+                <option value="25" selected>25 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+              </select>
+            </label>
+            <button class="hero-button primary" type="submit">Start Timer</button>
+            <button id="finish-pomodoro" class="hero-button secondary" type="button">Finish</button>
+          </form>
+
+          <div id="focus-stage" class="focus-stage" data-status="idle">
+            <div id="timer-value" class="focus-stage-time">25:00</div>
+          </div>
+
+          <p id="focus-stage-mood" class="focus-stage-mood">Ready when you are.</p>
+          <div id="pomodoro-result" class="focus-result hidden"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

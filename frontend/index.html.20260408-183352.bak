@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Workspace</title>
+    <meta
+      name="description"
+      content="A workspace for tasks, scheduling, notes, and lively focus sessions."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-home" data-page="home">
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Workspace</small>
+          </span>
+        </a>
+
+        <nav class="topnav">
+          <a href="/" aria-current="page">Home</a>
+          <a href="/harvest-work">Harvest Work</a>
+          <a href="/pomodoro">Pomodoro</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">Checking system...</span>
+          <button class="nav-button ghost" data-open-window="command-window">Open Command</button>
+          <button class="nav-button primary" data-nav-target="/pomodoro">Pomodoro Page</button>
+        </div>
+      </header>
+
+      <main id="home">
+        <section class="hero reveal">
+          <div class="hero-copy">
+            <div class="hero-copy-topline">
+              <span class="eyebrow">Tasks, schedule, notes, and focus</span>
+              <span class="hero-inline-note">Less admin. More momentum.</span>
+            </div>
+            <h1>Plan the day. Talk to the workspace. Drop into a lively sprint.</h1>
+            <p class="hero-text">
+              Use the home workspace to see the day, the command window to create and update work
+              quickly, and the Pomodoro page when it is time to finish a short focused sprint.
+            </p>
+
+            <div class="hero-actions">
+              <button class="hero-button primary" data-open-window="command-window">Open Command</button>
+              <button class="hero-button secondary" data-nav-target="/pomodoro">Open Tomato Timer</button>
+            </div>
+
+            <div class="hero-signal-row">
+              <article class="hero-signal-card">
+                <strong>Home workspace</strong>
+                <span>See tasks, notes, and focus entry points without hunting through menus.</span>
+              </article>
+              <article class="hero-signal-card">
+                <strong>Command window</strong>
+                <span>Capture work in plain language and let Cruxia route it to the right flow.</span>
+              </article>
+            </div>
+
+            <div class="hero-metrics">
+              <article class="metric-card">
+                <span>Home workspace</span>
+                <strong>Clear overview of the day and the next action</strong>
+              </article>
+              <article class="metric-card">
+                <span>Command window</span>
+                <strong>Fast task, calendar, and notes input</strong>
+              </article>
+              <article class="metric-card">
+                <span>Pomodoro page</span>
+                <strong>Dedicated timer, checklist, and result feedback</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="hero-stage">
+            <article class="illustration-card float-slow">
+              <span class="card-kicker">Lively workspace</span>
+              <span class="floating-chip chip-blue">Calendar</span>
+              <span class="floating-chip chip-red">Focus</span>
+              <span class="floating-chip chip-gold">Notes</span>
+
+              <div class="hero-scene">
+                <svg viewBox="0 0 480 360" class="hero-figure-svg" aria-hidden="true">
+                  <circle cx="394" cy="72" r="26" fill="#fee08b" />
+                  <circle cx="99" cy="92" r="18" fill="#9ed8d3" />
+                  <circle cx="438" cy="150" r="16" fill="#7fa8ff" opacity="0.22" />
+
+                  <ellipse cx="240" cy="300" rx="170" ry="30" fill="#dfe9ff" />
+
+                  <g transform="translate(46 100)">
+                    <circle cx="54" cy="24" r="18" fill="#f6c4a3" />
+                    <path d="M38 24c2-17 28-23 34-6v11H38z" fill="#20345f" />
+                    <path d="M28 82c10-24 22-34 40-34 19 0 33 10 41 34l-27 12-11-22-9 48H41L33 74 15 92 0 80z" fill="#ff7d67" />
+                    <path d="M44 121l-6 54H22l9-54z" fill="#20345f" />
+                    <path d="M70 121l29 54H83l-27-50z" fill="#20345f" />
+                    <circle cx="122" cy="33" r="14" fill="#ff9cb5" />
+                    <path d="M122 21v24M110 33h24" stroke="#fff" stroke-width="7" stroke-linecap="round" />
+                  </g>
+
+                  <g transform="translate(172 76)">
+                    <circle cx="52" cy="26" r="20" fill="#f7c9a9" />
+                    <path d="M33 25c6-18 35-24 42-8v14H34z" fill="#1b2f54" />
+                    <path d="M10 112c16-35 39-50 70-50 31 0 54 15 70 50l-29 17-18-25-2 69H74l-1-71-17 28-27-18z" fill="#5e8cf7" />
+                    <path d="M72 174l-37 40H12l39-50z" fill="#f7b347" />
+                    <path d="M100 174l38 40h22l-35-50z" fill="#f7b347" />
+                    <rect x="130" y="62" width="64" height="86" rx="18" fill="#ffffff" />
+                    <rect x="142" y="76" width="40" height="10" rx="5" fill="#dbe6ff" />
+                    <rect x="142" y="94" width="30" height="10" rx="5" fill="#dbe6ff" />
+                    <rect x="142" y="112" width="38" height="10" rx="5" fill="#dbe6ff" />
+                    <circle cx="192" cy="50" r="13" fill="#7fa8ff" />
+                    <path d="M192 42v16M184 50h16" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+                  </g>
+
+                  <g transform="translate(313 126)">
+                    <circle cx="38" cy="24" r="18" fill="#f6c4a3" />
+                    <path d="M21 20c3-16 28-20 36-4v12H20z" fill="#25385f" />
+                    <path d="M6 98c9-27 25-39 47-39 22 0 39 12 49 39l-21 11-14-22-2 53H44V86L31 111 8 100z" fill="#ffc647" />
+                    <path d="M41 141l-18 46H7l16-46z" fill="#25385f" />
+                    <path d="M68 141l44 40H91l-31-26z" fill="#25385f" />
+                    <circle cx="-4" cy="66" r="12" fill="#ff7d67" />
+                    <path d="M-8 66h8M-4 62v8" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+                  </g>
+                </svg>
+              </div>
+
+              <div class="scene-caption">
+                <div class="scene-caption-copy">
+                  <strong>Command, context, and focus in one visible flow.</strong>
+                  <small>Start in the home workspace, open the command window when you need to act, and move into the Pomodoro page when it is time to execute.</small>
+                </div>
+                <div class="scene-caption-tags">
+                  <span>Home</span>
+                  <span>Command</span>
+                  <span>Pomodoro</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="hero-side-card hero-command-card float-fast">
+              <span class="card-kicker">Command</span>
+              <p>“Create tomorrow's review task, save the agenda notes, and add a 2 PM calendar block.”</p>
+            </article>
+
+            <article id="focus-preview" class="hero-side-card hero-focus-card pulse-card">
+              <span class="card-kicker">Pomodoro page</span>
+              <strong id="hero-timer-value">25:00</strong>
+              <p id="hero-timer-status">Dedicated timer, checklist, and session result in one place.</p>
+              <button class="hero-button secondary small" data-nav-target="/pomodoro">Open Pomodoro page</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="trust-band reveal">
+          <div class="trust-item">
+            <span>Home workspace</span>
+            <strong>See the day and the next move quickly</strong>
+          </div>
+          <div class="trust-item">
+            <span>Command window</span>
+            <strong>Type tasks, notes, and calendar changes in plain language</strong>
+          </div>
+          <div class="trust-item">
+            <span>Pomodoro page</span>
+            <strong>Dedicated sprint timer, checklist, and finish result</strong>
+          </div>
+          <div class="trust-item api-item">
+            <span>System mode</span>
+            <strong id="api-base">Checking setup...</strong>
+          </div>
+        </section>
+
+        <section id="workspace-sections" class="section workspace-map reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Workspace Areas</span>
+            <h2>Choose the surface that matches the moment.</h2>
+            <p>
+              The left side is for actions you trigger. The right side is for the context you stay
+              in while you work.
+            </p>
+          </div>
+
+          <div class="workspace-map-grid">
+            <article class="workspace-lane">
+              <span class="lane-kicker">Left side</span>
+              <h3>Command Window + Pomodoro Page</h3>
+              <p>Use these when you want to trigger something, capture work quickly, or start a sprint.</p>
+              <div class="workspace-item-list">
+                <article class="workspace-item-card action-card">
+                  <span class="feature-icon">01</span>
+                  <h4>Command Window</h4>
+                  <p>Fast natural-language input for tasks, calendar blocks, and notes.</p>
+                  <button class="hero-button secondary small" data-open-window="command-window">Open Command</button>
+                </article>
+                <article class="workspace-item-card action-card">
+                  <span class="feature-icon">02</span>
+                  <h4>Pomodoro Page</h4>
+                  <p>Separate timer page with checklist tracking and an end-of-session result.</p>
+                  <button class="hero-button secondary small" data-nav-target="/pomodoro">Open Pomodoro</button>
+                </article>
+              </div>
+            </article>
+
+            <article class="workspace-lane">
+              <span class="lane-kicker">Right side</span>
+              <h3>Home Workspace + Focus</h3>
+              <p>Use these to stay oriented, understand the day, and keep the next sprint in view.</p>
+              <div class="workspace-item-list">
+                <article class="workspace-item-card context-card">
+                  <span class="feature-icon">03</span>
+                  <h4>Home Workspace</h4>
+                  <p>The landing space shows the core surfaces and helps you choose the next move fast.</p>
+                </article>
+                <article class="workspace-item-card context-card">
+                  <span class="feature-icon">04</span>
+                  <h4>Focus</h4>
+                  <p>The focused working state keeps one sprint, one checklist, and one result in front of you.</p>
+                </article>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section focus-spotlight reveal">
+          <div class="focus-spotlight-copy">
+            <span class="eyebrow">Dedicated Pomodoro Page</span>
+            <h2>Open the timer only when it is time to execute.</h2>
+            <p>
+              Keep the home workspace lightweight, then move into the Pomodoro page when you want a
+              timer, checklist tracking, and clear finish feedback.
+            </p>
+            <div class="cta-actions">
+              <button class="hero-button primary" data-nav-target="/pomodoro">Open Pomodoro Page</button>
+              <button class="hero-button secondary" data-nav-target="/harvest-work">Open Harvest Work</button>
+            </div>
+          </div>
+
+          <div class="focus-spotlight-stage">
+            <div class="preview-orbit orbit-one"></div>
+            <div class="preview-orbit orbit-two"></div>
+            <div class="tomato-preview">
+              <div class="tomato-preview-leaf leaf-left"></div>
+              <div class="tomato-preview-leaf leaf-right"></div>
+              <div class="tomato-preview-body">
+                <span class="tomato-preview-time">25:00</span>
+                <small>Animated timer, checklist, finish score</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="cta-section reveal">
+          <div class="cta-card">
+            <div>
+              <span class="eyebrow">Ready</span>
+              <h2>Open the right surface and keep the next step obvious.</h2>
+            </div>
+            <div class="cta-actions">
+              <button class="hero-button primary" data-open-window="command-window">Open Command</button>
+              <button class="hero-button secondary" data-nav-target="/harvest-work">Open Harvest Work</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="command-window" class="window-overlay" aria-hidden="true">
+        <div class="window-panel command-panel">
+          <div class="window-header">
+            <div>
+              <span class="eyebrow">Command</span>
+              <h2>Tell the workspace what you want done.</h2>
+            </div>
+            <button class="window-close" data-close-window>&times;</button>
+          </div>
+
+          <div class="prompt-row">
+            <button class="prompt-chip" data-prompt="Create a task list for today with high priority items first">
+              Plan today
+            </button>
+            <button class="prompt-chip" data-prompt="Schedule a project review tomorrow at 11 AM">
+              Schedule review
+            </button>
+            <button class="prompt-chip" data-prompt="Save a note about the current product direction">
+              Save note
+            </button>
+            <button class="prompt-chip" data-prompt="Show me a summary of my current tasks">
+              Task summary
+            </button>
+          </div>
+
+          <div id="chat-feed" class="chat-feed"></div>
+
+          <form id="chat-form" class="chat-form">
+            <textarea
+              id="chat-input"
+              rows="4"
+              placeholder="Example: Create a task to prepare tomorrow's planning notes and schedule a review at 4 PM."
+            ></textarea>
+            <div class="chat-actions">
+              <button id="clear-chat" class="hero-button secondary" type="button">Clear</button>
+              <button class="hero-button primary" type="submit">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

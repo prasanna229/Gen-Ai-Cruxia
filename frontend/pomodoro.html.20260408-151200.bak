@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Pomodoro</title>
+    <meta
+      name="description"
+      content="A dedicated Pomodoro page with a lively tomato timer and checklist scoring."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-pomodoro" data-page="pomodoro">
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Pomodoro</small>
+          </span>
+        </a>
+
+        <nav class="topnav">
+          <a href="/">Home</a>
+          <a href="#focus-workspace">Workspace</a>
+          <a href="#focus-tips">Tips</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">Checking backend...</span>
+          <button class="nav-button ghost" data-open-window="command-window">Open Command</button>
+          <button class="nav-button primary" data-nav-target="/">Back Home</button>
+        </div>
+      </header>
+
+      <main class="focus-main">
+        <section class="focus-hero reveal">
+          <div class="focus-hero-copy">
+            <span class="eyebrow">Separate Focus Page</span>
+            <h1>Big tomato. Short sprint. Clear checklist.</h1>
+            <p class="hero-text">
+              This page gives the timer its own stage so focus mode feels intentional instead of
+              squeezed into a modal window.
+            </p>
+
+            <div class="focus-pill-row">
+              <span id="pomodoro-state" class="focus-state idle">Idle</span>
+              <small id="timer-subtitle">Start a session to wake up the tomato timer.</small>
+            </div>
+
+            <div class="hero-actions">
+              <button class="hero-button primary" data-open-window="command-window">Open Command</button>
+              <button class="hero-button secondary" data-nav-target="/">Back to home</button>
+            </div>
+
+            <div class="focus-meta-grid">
+              <article class="meta-card">
+                <span>Connected backend</span>
+                <code id="api-base">Loading...</code>
+              </article>
+              <article class="meta-card">
+                <span>Session title</span>
+                <strong id="focus-title">Deep Work Session</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="tomato-hero-card">
+            <div id="tomato-stage" class="tomato-stage" data-status="idle">
+              <div class="tomato-shadow"></div>
+              <div class="tomato-arms">
+                <span class="tomato-arm arm-left"></span>
+                <span class="tomato-arm arm-right"></span>
+              </div>
+              <div class="tomato-top">
+                <span class="tomato-leaf leaf-center"></span>
+                <span class="tomato-leaf leaf-left"></span>
+                <span class="tomato-leaf leaf-right"></span>
+              </div>
+              <div class="tomato-body">
+                <div class="tomato-face">
+                  <span class="tomato-eye"></span>
+                  <span class="tomato-eye"></span>
+                  <span class="tomato-smile"></span>
+                </div>
+                <div id="timer-value" class="tomato-time">25:00</div>
+              </div>
+              <div class="tomato-feet">
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+            <p id="tomato-mood" class="tomato-mood">Ready to sprint.</p>
+          </div>
+        </section>
+
+        <section id="focus-workspace" class="focus-grid reveal">
+          <article class="focus-setup-card">
+            <span class="panel-kicker">Set up</span>
+            <h2>Start a fresh focus session.</h2>
+            <form id="pomodoro-form" class="pomodoro-form">
+              <label>
+                Session title
+                <input id="pomodoro-title" type="text" value="Deep Work Session" />
+              </label>
+
+              <label>
+                Duration
+                <select id="pomodoro-duration">
+                  <option value="15">15 minutes</option>
+                  <option value="25" selected>25 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                </select>
+              </label>
+
+              <div class="focus-inputs">
+                <label><span>Item 1</span><input class="pomodoro-item-input" type="text" placeholder="Finish the main task" /></label>
+                <label><span>Item 2</span><input class="pomodoro-item-input" type="text" placeholder="Review the next step" /></label>
+                <label><span>Item 3</span><input class="pomodoro-item-input" type="text" placeholder="Capture important notes" /></label>
+                <label><span>Item 4</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+                <label><span>Item 5</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+              </div>
+
+              <button class="hero-button primary" type="submit">Start Tomato Timer</button>
+            </form>
+          </article>
+
+          <article class="focus-live-card">
+            <div class="live-card-header">
+              <div>
+                <span class="panel-kicker">Live session</span>
+                <h2>Stay with the checklist until the timer closes.</h2>
+              </div>
+              <button id="finish-pomodoro" class="hero-button secondary" type="button">Finish Session</button>
+            </div>
+
+            <div id="pomodoro-checklist" class="focus-checklist empty">
+              No active checklist yet.
+            </div>
+
+            <div id="pomodoro-result" class="focus-result hidden"></div>
+          </article>
+        </section>
+
+        <section id="focus-tips" class="section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Good Sprints</span>
+            <h2>Keep the session small, specific, and finishable.</h2>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon">A</span>
+              <h3>Pick one real outcome</h3>
+              <p>Use checklist items that can be completed in the same sprint.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">B</span>
+              <h3>Keep the list short</h3>
+              <p>Three meaningful items usually work better than five vague ones.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">C</span>
+              <h3>Finish intentionally</h3>
+              <p>Close the timer when the work stops so the result stays honest.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <div id="command-window" class="window-overlay" aria-hidden="true">
+        <div class="window-panel command-panel">
+          <div class="window-header">
+            <div>
+              <span class="eyebrow">Command</span>
+              <h2>Tell the workspace what you want done.</h2>
+            </div>
+            <button class="window-close" data-close-window>&times;</button>
+          </div>
+
+          <div class="prompt-row">
+            <button class="prompt-chip" data-prompt="Create a task list for today with high priority items first">
+              Plan today
+            </button>
+            <button class="prompt-chip" data-prompt="Schedule a project review tomorrow at 11 AM">
+              Schedule review
+            </button>
+            <button class="prompt-chip" data-prompt="Save a note about the current product direction">
+              Save note
+            </button>
+            <button class="prompt-chip" data-prompt="Show me a summary of my current tasks">
+              Task summary
+            </button>
+          </div>
+
+          <div id="chat-feed" class="chat-feed"></div>
+
+          <form id="chat-form" class="chat-form">
+            <textarea
+              id="chat-input"
+              rows="4"
+              placeholder="Example: Create a task to prepare tomorrow's planning notes and schedule a review at 4 PM."
+            ></textarea>
+            <div class="chat-actions">
+              <button id="clear-chat" class="hero-button secondary" type="button">Clear</button>
+              <button class="hero-button primary" type="submit">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

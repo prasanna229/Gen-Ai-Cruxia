@@ -1,0 +1,573 @@
+# Agents Build Log
+
+## 2026-04-07 19:19:20 IST
+- Agent: Codex (GPT-5)
+- Intent: Upgrade the hackathon frontend, rebrand the demo surface, add a Pomodoro Window with checklist scoring and Google Cloud voice announcements, and align runtime behavior toward Google Cloud services.
+- Files:
+  - `frontend/app.py`
+  - `frontend/app.py.20260407-184416.bak`
+  - `app/routers/pomodoro.py`
+  - `app/utils/pomodoro.py`
+  - `app/utils/tts.py`
+  - `app/models/enums.py`
+  - `app/models/models.py`
+  - `app/models/schemas.py`
+  - `app/models/crud.py`
+  - `app/models/database.py`
+  - `app/config.py`
+  - `app/main.py`
+  - `app/routers/health.py`
+  - `app/agents/orchestrator.py`
+  - `app/agents/datavault.py`
+  - `app/utils/ai_client.py`
+  - `app/utils/prompts.py`
+  - `README.md`
+  - `pyproject.toml`
+  - `requirements.txt`
+  - `tests/test_api.py`
+  - `tests/test_pomodoro.py`
+- Tests:
+  - `uv run python -m py_compile app/main.py app/routers/pomodoro.py app/utils/pomodoro.py app/utils/tts.py frontend/app.py tests/test_pomodoro.py`
+  - `uv run --extra dev pytest tests/test_pomodoro.py -v`
+  - `uv run --extra dev pytest tests/test_orchestrator.py -v`
+  - `uv run --extra dev pytest tests/test_api.py::TestHealthEndpoints::test_root_endpoint -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Regression found during self-verification: `OrchestratorAgent.get_agent_status()` assumed `ai_enabled` existed even when the object was partially constructed in tests. Fixed by using `getattr`.
+  - Packaging mismatch found during self-verification: `python-multipart` was available in `requirements.txt` but missing from `pyproject.toml`, which blocked `uv --extra dev` API imports. Fixed by adding it to project dependencies.
+- Decision:
+  - Implementation and targeted verification completed.
+  - Independent reviewer feedback and a security review of the existing `cloudbuild.yaml` secret handling are still pending before calling this merge-worthy.
+
+## 2026-04-07 22:36:06 IST
+- Agent: Codex (GPT-5)
+- Intent: Replace the Streamlit frontend with a polished static Cloud Run frontend closer to the user’s visual reference, while preserving backend integration for chat and Pomodoro flows.
+- Files:
+  - `frontend/Dockerfile`
+  - `frontend/Dockerfile.20260407-222342.bak`
+  - `frontend/server.py`
+  - `frontend/index.html`
+  - `frontend/styles.css`
+  - `frontend/app.js`
+- Tests:
+  - `uv run python -m py_compile frontend/server.py`
+  - Local elevated smoke check: `python3 server.py`
+  - Local elevated HTTP checks: `curl -I http://127.0.0.1:8080/`
+  - Local elevated HTTP checks: `curl -s http://127.0.0.1:8080/config.js`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Local smoke showed the static frontend serves correctly and injects runtime config via `/config.js`.
+- Decision:
+  - Frontend runtime is now suitable for Cloud Run as a standalone static app.
+  - Next human step is redeploying `frontend/` with `CRUXIA_API_BASE` set to the working API URL.
+
+## 2026-04-07 23:05:36 IST
+- Agent: Codex (GPT-5)
+- Intent: Reshape the product around a clearer user-facing model, remove hackathon/demo framing, and separate Pomodoro into its own focused screen inside the frontend.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260407-225859.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260407-225859.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260407-225859.bak`
+  - `frontend/app.py`
+  - `frontend/app.py.20260407-225859.bak`
+  - `frontend/server.py.20260407-225859.bak`
+  - `app/config.py`
+  - `app/main.py`
+  - `app/routers/health.py`
+  - `app/agents/orchestrator.py`
+  - `app/agents/datavault.py`
+  - `app/utils/prompts.py`
+  - `app/utils/ai_client.py`
+  - `README.md`
+  - `tests/test_api.py`
+- Tests:
+  - `rg -n "hackathon|Hackathon|mission control|Command Center" frontend/index.html frontend/styles.css frontend/app.js frontend/app.py app/main.py app/routers/health.py app/agents/orchestrator.py app/utils/prompts.py app/utils/ai_client.py README.md tests/test_api.py app/config.py`
+  - `uv run python -m py_compile frontend/server.py frontend/app.py app/main.py app/routers/health.py app/agents/orchestrator.py`
+  - Local elevated smoke check: `python3 server.py`
+  - Local elevated HTTP checks: `curl -I http://127.0.0.1:8080/`
+  - Local elevated HTTP checks: `curl -s http://127.0.0.1:8080/ | sed -n '1,40p'`
+  - `uv run --extra dev pytest tests/test_api.py::TestHealthEndpoints::test_root_endpoint -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The active frontend now describes the product in user terms: Home, Command, and Pomodoro Window.
+  - The old Streamlit app remains only as a placeholder marker so the frontend directory no longer contains two competing active implementations.
+- Decision:
+  - The frontend now explains the product clearly and presents Pomodoro as a separate focused area.
+  - Independent reviewer feedback is still pending before calling the overall work merge-worthy.
+
+## 2026-04-07 23:24:27 IST
+- Agent: Codex (GPT-5)
+- Intent: Redesign the frontend again toward a softer premium landing-page feel with stronger animation, closer to the user’s visual reference, while preserving Home, Command, and Pomodoro behavior.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260407-231605.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260407-231605.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260407-231605.bak`
+- Tests:
+  - Local elevated smoke check: `python3 server.py`
+  - Local elevated HTTP check: `curl -I http://127.0.0.1:8080/`
+  - Local elevated markup check: `curl -s http://127.0.0.1:8080/ | sed -n '1,80p'`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The frontend now uses animated ambient backgrounds, floating hero cards, reveal transitions, animated overlays, and a more premium product-style structure.
+  - A mistaken attempt was made to run `py_compile` against `frontend/app.js`; this was a verification mistake, not a product issue, and the real smoke check was completed through the local HTTP server.
+- Decision:
+  - The frontend is ready for another Cloud Run redeploy and should look materially closer to the requested direction.
+  - Visual review in the browser is still the key remaining check before calling the redesign final.
+
+## 2026-04-07 23:57:46 IST
+- Agent: Codex (GPT-5)
+- Intent: Fix the Pomodoro timer so it waits for the full session duration instead of closing immediately.
+- Files:
+  - `frontend/app.js`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run --extra dev pytest tests/test_pomodoro.py -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Root cause was frontend time handling: the browser parsed backend `ends_at` values as local time, which could make new sessions appear instantly expired.
+  - Fix changed the countdown to use backend `remaining_seconds` as the source of truth and derive a client deadline from that value.
+- Decision:
+  - Frontend must be redeployed for the timer fix to take effect.
+
+## 2026-04-08 00:46:57 IST
+- Agent: Codex (GPT-5)
+- Intent: Clean up Command window responses so task and note results render as readable workspace text instead of raw markdown-like blobs.
+- Files:
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-004304.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-004304.bak`
+  - `app/agents/taskmaster.py`
+  - `app/agents/datavault.py`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-004304.bak`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run python -m py_compile app/agents/taskmaster.py app/agents/datavault.py`
+  - `uv run --extra dev pytest tests/test_orchestrator.py -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Root cause was a combination of frontend plain-text rendering and backend markdown-heavy response strings.
+  - The datavault fallback title extraction was also forcing `.title()` casing, which produced unnatural saved note titles.
+- Decision:
+  - Frontend now preserves line breaks and strips simple markdown markers before display.
+  - Task and note responses now use plain readable workspace text and note-title casing is preserved more naturally.
+
+## 2026-04-08 13:47:02 IST
+- Agent: Codex (GPT-5)
+- Intent: Recheck missing functionality coverage, clean up calendar command responses, add deterministic command-flow tests, and add a read-only deployed smoke path.
+- Files:
+  - `app/agents/chronos.py`
+  - `app/agents/datavault.py`
+  - `app/agents/taskmaster.py`
+  - `tests/test_agents.py`
+  - `tests/test_api.py`
+  - `tests/test_frontend_server.py`
+  - `scripts/smoke_deploy.py`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-010000.bak`
+- Tests:
+  - `uv run python -m py_compile app/agents/taskmaster.py app/agents/datavault.py app/agents/chronos.py tests/test_agents.py tests/test_api.py tests/test_frontend_server.py scripts/smoke_deploy.py`
+  - `uv run --extra dev pytest tests/test_agents.py -v tests/test_api.py -v tests/test_frontend_server.py -v`
+  - `uv run --extra dev pytest tests/test_api.py::TestCalendarEndpoints::test_list_events -v`
+  - `python3 scripts/smoke_deploy.py --frontend-url https://cruxia-frontend-884586539269.us-central1.run.app --api-url https://cruxia-api-884586539269.us-central1.run.app`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Local API tests were originally coupled to a live local Postgres instance; the suite was updated to use deterministic mocks for functionality checks.
+  - Read-only deployed smoke passed for frontend root/config and API health/agents, but it does not exercise live write flows like creating tasks, notes, or events.
+- Decision:
+  - Calendar responses now match the cleaner plain-text workspace format used by tasks and notes.
+  - Command-flow and frontend-server coverage now exist locally and are runnable without a local Postgres service.
+  - Live write-based smoke would require separate human approval because it would create test data on the deployed app.
+
+## 2026-04-08 14:05:12 IST
+- Agent: Codex (GPT-5)
+- Intent: Redeploy the API, run live write-based Cloud Run smoke for task/note/calendar flows, fix deployed note-deletion ID extraction, redeploy again, and clean up temporary live test data.
+- Files:
+  - `app/agents/orchestrator.py`
+  - `tests/test_orchestrator.py`
+  - `tests/test_orchestrator.py.20260408-135500.bak`
+  - `agents-build-log.md`
+- Tests:
+  - `/opt/homebrew/bin/uv run python -m py_compile app/agents/orchestrator.py tests/test_orchestrator.py`
+  - `/opt/homebrew/bin/uv run --extra dev pytest tests/test_orchestrator.py -v`
+  - `python3 scripts/smoke_deploy.py --frontend-url https://cruxia-frontend-23jluyllzq-uc.a.run.app --api-url https://cruxia-api-884586539269.us-central1.run.app`
+  - Live write smoke via `/chat/` against `https://cruxia-api-884586539269.us-central1.run.app`:
+    - create task
+    - create note
+    - create event
+    - verify list/search visibility
+    - delete task
+    - delete note
+    - cancel then delete smoke events
+  - Cloud Run deploys:
+    - `/opt/homebrew/bin/gcloud run deploy cruxia-api ...` -> revision `cruxia-api-00004-9rt`
+    - `/opt/homebrew/bin/gcloud run deploy cruxia-api ...` -> revision `cruxia-api-00005-pr5`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The first live write smoke exposed a real bug: note deletion could not extract `note_id` from natural-language delete requests.
+  - After adding note/event numeric ID extraction in the orchestrator and redeploying, the second live write smoke passed end to end.
+- Decision:
+  - Deployed task, note, and calendar command flows were exercised live against Cloud Run.
+  - Temporary smoke task and note data were removed, and smoke events were deleted from the calendar API after verification.
+  - Current serving API revision is `cruxia-api-00005-pr5`.
+
+## 2026-04-08 14:09:08 IST
+- Agent: Codex (GPT-5)
+- Intent: Redesign the landing page with more lively figure-style visuals and move Pomodoro into its own dedicated page with a large tomato timer.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260408-135125.bak`
+  - `frontend/pomodoro.html`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-135125.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-135125.bak`
+  - `frontend/server.py`
+  - `frontend/server.py.20260408-135125.bak`
+  - `tests/test_frontend_server.py`
+  - `tests/test_frontend_server.py.20260408-135125.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-135125.bak`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run python -m py_compile frontend/server.py`
+
+## 2026-04-08 18:41:51 IST
+- Agent: Codex (GPT-5)
+- Intent: Simplify the frontend to a full-screen command home, reduce top navigation to Home and Pomodoro, add a separate How it works page, and collapse Pomodoro down to a timer-only surface without the large tomato side treatment.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260408-183352.bak`
+  - `frontend/pomodoro.html`
+  - `frontend/pomodoro.html.20260408-183352.bak`
+  - `frontend/how-it-works.html`
+  - `frontend/server.py`
+  - `frontend/server.py.20260408-183352.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-183352.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-183352.bak`
+  - `tests/test_frontend_server.py`
+  - `tests/test_frontend_server.py.20260408-183352.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-183352.bak`
+
+## 2026-04-08 19:36:07 IST
+- Agent: Codex (GPT-5)
+- Intent: Lock the frontend page system, restore the Pomodoro checklist workflow, and replace the flat layout with repo-local static figure and sticker visuals.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260408-192530.bak`
+  - `frontend/pomodoro.html`
+  - `frontend/pomodoro.html.20260408-192530.bak`
+  - `frontend/how-it-works.html`
+  - `frontend/how-it-works.html.20260408-192530.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-192530.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-192530.bak`
+  - `frontend/visual-home-crew.svg`
+  - `frontend/visual-focus-companions.svg`
+  - `frontend/visual-flow-map.svg`
+  - `tests/test_frontend_server.py`
+  - `tests/test_frontend_server.py.20260408-192530.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-192530.bak`
+- Tests:
+  - `/opt/homebrew/bin/node --check frontend/app.js`
+  - `/opt/homebrew/bin/uv run python -m py_compile frontend/server.py scripts/smoke_deploy.py`
+  - `/opt/homebrew/bin/uv run pytest tests/test_frontend_server.py -v`
+  - Local server start via `/opt/homebrew/bin/uv run python frontend/server.py` confirmed the process boots, but separate inline `curl` smoke requests to `127.0.0.1:8080` did not connect in this desktop sandbox.
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Root cause of the Pomodoro regression was structural: the HTML no longer rendered checklist inputs or the live checklist container, even though `frontend/app.js` still expected both.
+  - The layout regression was visual rather than behavioral: the page system still routed correctly, but the Home and Pomodoro pages had been flattened and no longer carried the richer static figure treatment the user wanted.
+- Decision:
+  - Home, Pomodoro, and How it works are now the fixed page set.
+  - Pomodoro again exposes checklist setup, live checklist rendering, and finish feedback.
+  - Frontend route/config tests passed; a local HTTP smoke remains environment-limited rather than code-blocked.
+
+## 2026-04-08 20:02:05 IST
+- Agent: Codex (GPT-5)
+- Intent: Remove the extra Home right-rail cards and explanatory copy the user flagged, and widen the Home layout so it reads more full-screen.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260408-200021.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-200021.bak`
+  - `tests/test_frontend_server.py`
+  - `tests/test_frontend_server.py.20260408-200021.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-200205.bak`
+- Tests:
+  - `/opt/homebrew/bin/uv run python -m py_compile frontend/server.py scripts/smoke_deploy.py`
+  - `/opt/homebrew/bin/uv run pytest tests/test_frontend_server.py -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The user specifically rejected the added “Layout locked / Next step” right-rail cards and the descriptive visual-copy block, preferring a cleaner full-screen layout with the static figures kept as decoration only.
+- Decision:
+  - The Home page now keeps the command workspace and decorative figure panel, but removes the extra right-rail cards and their copy.
+  - The Home layout width is widened so it uses the screen more fully while preserving the existing routes and frontend server behavior.
+
+## 2026-04-08 20:12:50 IST
+- Agent: Codex (GPT-5)
+- Intent: Make the Pomodoro page use the same full-width outer layout as Home and confirm the live backend is still healthy.
+- Files:
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-201208.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-201208.bak`
+- Tests:
+  - Live read-only backend check: `curl -sS https://cruxia-api-23jluyllzq-uc.a.run.app/health`
+  - `/opt/homebrew/bin/gcloud run services describe cruxia-api --region us-central1 --format='value(status.url,status.traffic[0].revisionName,spec.template.spec.containers[0].image)'`
+  - `/opt/homebrew/bin/gcloud run services describe cruxia-frontend --region us-central1 --format='value(status.url,status.traffic[0].revisionName,spec.template.spec.containers[0].image,spec.template.spec.containers[0].env)'`
+  - `/opt/homebrew/bin/uv run python -m py_compile frontend/server.py scripts/smoke_deploy.py`
+  - `/opt/homebrew/bin/uv run pytest tests/test_frontend_server.py -v`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The issue was in shared page layout rules: Home had a page-specific full-width override, while Pomodoro still used the capped `.page-main` width and a more constrained grid.
+  - Live backend health remained good during this round, so no backend code or deploy change was needed.
+- Decision:
+  - Pomodoro now uses the same full-width outer container treatment as Home and a wider stretched workspace grid.
+  - Backend remained healthy and correctly wired behind the frontend.
+- Tests:
+  - `/opt/homebrew/bin/node --check frontend/app.js`
+  - `/opt/homebrew/bin/uv run python -m py_compile frontend/server.py`
+  - `/opt/homebrew/bin/uv run pytest tests/test_frontend_server.py`
+  - `/opt/homebrew/bin/uv run python -c 'import importlib.util, threading; from pathlib import Path; from urllib.request import urlopen; p = Path("frontend/server.py"); spec = importlib.util.spec_from_file_location("frontend_server", p); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); server = m.ThreadingHTTPServer(("127.0.0.1", 0), m.FrontendHandler); t = threading.Thread(target=server.serve_forever, daemon=True); t.start(); base = f"http://127.0.0.1:{server.server_port}"; data = {path: urlopen(base + path).status for path in ["/", "/pomodoro", "/how-it-works"]}; print(data); server.shutdown(); server.server_close(); t.join(timeout=2)'`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The initial direct `curl` smoke against a long-running local server session did not connect from a separate sandbox command, so route smoke was re-run via an in-process HTTP server launch and passed for `/`, `/pomodoro`, and `/how-it-works`.
+  - The deprecated `/harvest-work` route now resolves to the new How it works page to avoid leaving an unmaintained extra page in the active UI flow.
+- Decision:
+  - The requested UI-only simplification is implemented and targeted verification passed.
+  - Independent reviewer feedback is still pending before calling this merge-worthy.
+  - `uv run pytest tests/test_frontend_server.py tests/test_pomodoro.py -q`
+  - Local approved smoke: `PORT=8099 uv run python frontend/server.py`
+  - Local approved route checks: `curl -sS http://127.0.0.1:8099/` and `curl -sS http://127.0.0.1:8099/pomodoro`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The home page moved from a modal-heavy utility layout to a more product-like structure with original inline figure artwork, animated sections, and a stronger focus teaser.
+  - Pomodoro now has its own route and page shell, while the existing backend `/pomodoro/*` API flow remains unchanged.
+  - A sandbox restriction blocked the first local smoke attempt with `uv`; the smoke was rerun with explicit user approval and passed.
+- Decision:
+  - The frontend now supports a dedicated `/pomodoro` page with a large tomato timer and checklist/result workflow.
+  - Static routing and tests cover both `/` and `/pomodoro`, and targeted frontend/Pomodoro verification passed locally.
+
+## 2026-04-08 14:51:45 IST
+- Agent: Codex (GPT-5)
+- Intent: Perform a browser-level visual tuning pass to tighten layout density, reduce dead space, and make the Pomodoro tomato timer feel more lively.
+- Files:
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-142305.bak`
+  - `frontend/index.html.20260408-142305.bak`
+  - `frontend/pomodoro.html.20260408-142305.bak`
+  - `frontend/app.js.20260408-142305.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-142305.bak`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run pytest tests/test_frontend_server.py tests/test_pomodoro.py -q`
+  - Local approved visual smoke: `PORT=8099 uv run python frontend/server.py`
+  - Local approved Safari screenshot pass of the tuned Pomodoro page
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The main tuning work was visual rather than structural: desktop spacing was tightened, story cards were compacted and given stronger decorative treatment, and the Pomodoro hero was reduced so the working area starts higher on the page.
+  - The tomato timer now has more character through blink, sway, pulse, arm, and foot animations across its different states.
+- Decision:
+  - The Pomodoro page now reads more clearly above the fold and feels more animated in the browser.
+  - Home-page density and section liveliness were tightened without changing frontend routes or backend behavior.
+
+## 2026-04-08 15:06:07 IST
+- Agent: Codex (GPT-5)
+- Intent: Make the landing-page hero bolder and more illustration-forward after the previous visual pass.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260408-145602.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-145602.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-145602.bak`
+  - `tests/test_frontend_server.py.20260408-145602.bak`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run pytest tests/test_frontend_server.py tests/test_pomodoro.py -q`
+  - Local approved visual smoke: `PORT=8099 uv run python frontend/server.py`
+  - Local approved Safari screenshot pass of the updated landing-page hero
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The hero now carries more of the landing-page weight through stronger copy framing, two short signal cards, and an integrated caption panel inside the illustration stage.
+  - This round stayed within markup and CSS; no frontend behavior, routes, or backend API usage changed.
+- Decision:
+  - The landing page now feels materially stronger above the fold and more obviously product-like at first glance.
+  - Further refinement, if needed, should focus on custom illustration polish rather than layout structure.
+
+## 2026-04-08 14:47:23 IST
+- Agent: Codex (GPT-5)
+- Intent: Make the Pomodoro finish state more engaging by calling out underused sessions with a sad tomato and full-completion sessions with a wider celebratory emoji treatment.
+- Files:
+  - `app/utils/pomodoro.py`
+  - `app/utils/pomodoro.py.20260408-141509.bak`
+  - `app/routers/pomodoro.py`
+  - `app/routers/pomodoro.py.20260408-141509.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-141509.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-141509.bak`
+  - `tests/test_pomodoro.py`
+  - `tests/test_pomodoro.py.20260408-141509.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-141509.bak`
+- Tests:
+  - `PYTHONPYCACHEPREFIX=/tmp/pycache python3 -m py_compile app/routers/pomodoro.py app/utils/pomodoro.py tests/test_pomodoro.py frontend/server.py`
+  - Direct test invocation attempt: `python3 -c "import importlib.util, pathlib; ..."` for `tests/test_pomodoro.py`
+  - Local approved smoke: `PORT=8098 python3 frontend/server.py`
+  - Local approved route checks: `curl -sS http://127.0.0.1:8098/pomodoro` and `curl -sS http://127.0.0.1:8098/config.js`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - Backend Pomodoro scoring now uses the requested tone: underused sessions return a sad-tomato message and full completion returns a stronger "utilized your time very nicely" result.
+  - Frontend Pomodoro results now branch into `success`, `underused`, and `progress` visual states, with a wider celebratory emoji band for full completion and a sad tomato treatment for weak completion.
+  - The available shell environment does not provide `uv`, `node`, or `pytest`, and the available `python3` is 3.9 while the app code uses 3.10+ union type syntax. Because of that, full project-standard test execution could not run in this shell.
+  - A user-approved elevated local smoke check passed for the static frontend `/pomodoro` route and runtime `/config.js`.
+- Decision:
+  - Implementation is complete for the requested Pomodoro engagement changes.
+  - Independent reviewer feedback is still pending before calling the behavior change merge-worthy.
+  - Full verification with the project's expected runtime tools (`uv`, `pytest`, and Python 3.10+ or newer) is still pending outside this shell.
+
+## 2026-04-08 16:08:14 IST
+- Agent: Codex (GPT-5)
+- Intent: Move the screenshot and "How It Works" content to a separate `Harvest Work` page, restructure the home-page workspace map to match the requested left/right model, and do a product-readiness pass on user-facing copy and route behavior.
+- Files:
+  - `frontend/index.html`
+  - `frontend/index.html.20260408-151200.bak`
+  - `frontend/harvest-work.html`
+  - `frontend/harvest-work-reference.png`
+  - `frontend/pomodoro.html`
+  - `frontend/pomodoro.html.20260408-151200.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-151200.bak`
+  - `frontend/styles.css`
+  - `frontend/styles.css.20260408-151200.bak`
+  - `frontend/server.py`
+  - `frontend/server.py.20260408-151200.bak`
+  - `tests/test_frontend_server.py`
+  - `tests/test_frontend_server.py.20260408-151200.bak`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-151200.bak`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run pytest tests/test_frontend_server.py tests/test_pomodoro.py -q`
+  - Elevated local smoke: `cd '/Users/pitchi_reddy@optum.com/Downloads/Gen-AI-Cruxia' && PORT=8100 uv run python frontend/server.py >/tmp/cruxia-frontend-smoke.log 2>&1 & pid=$!; sleep 1; curl -sSI http://127.0.0.1:8100/; root_code=$?; curl -sSI http://127.0.0.1:8100/harvest-work; harvest_code=$?; curl -sSI http://127.0.0.1:8100/pomodoro; pomodoro_code=$?; kill $pid >/dev/null 2>&1 || true; wait $pid >/dev/null 2>&1 || true; test $root_code -eq 0 && test $harvest_code -eq 0 && test $pomodoro_code -eq 0`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The home page now matches the requested mental model more closely: `Command Window` and `Pomodoro Page` sit together on the left, while `Home Workspace` and `Focus` sit together on the right.
+  - The screenshot and the moved `How It Works` content now live on a dedicated `Harvest Work` page instead of competing with the home page.
+  - A real defect was found during smoke: `HEAD /harvest-work` and `HEAD /pomodoro` returned `404` because route rewriting only existed in `do_GET`. The frontend server was updated so `HEAD` and `GET` now rewrite consistently, and coverage was added.
+  - User-facing copy is more product-ready: raw localhost/backend status is no longer shown in the UI, and the chat surface no longer exposes internal agent names directly.
+  - Residual risk: there is still no independent reviewer pass, and the interactive command/timer flows still depend on the backend being available.
+- Decision:
+  - The requested page split and home-page restructuring are implemented and verified.
+  - Route behavior is stronger than before because both `GET` and `HEAD` now resolve the friendly frontend pages correctly.
+  - This round is usable as a cleaner product-facing demo, with the main remaining gap being independent review and optional browser-level visual polishing.
+
+## 2026-04-08 16:42:24 IST
+- Agent: Codex (GPT-5)
+- Intent: Diagnose why the live app appears broken, harden frontend API configuration so deployments do not silently fall back to `localhost`, and align setup documentation with the actual runtime.
+- Files:
+  - `frontend/server.py`
+  - `frontend/server.py.20260408-163734.bak`
+  - `frontend/app.js`
+  - `frontend/app.js.20260408-163734.bak`
+  - `tests/test_frontend_server.py`
+  - `tests/test_frontend_server.py.20260408-163734.bak`
+  - `scripts/smoke_deploy.py`
+  - `README.md`
+  - `.env.example`
+  - `agents-build-log.md`
+  - `agents-build-log.md.20260408-164214.bak`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run pytest tests/test_frontend_server.py -q`
+  - `uv run pytest tests/test_pomodoro.py -q`
+  - Elevated read-only live checks:
+    - `curl -sS https://cruxia-frontend-884586539269.us-central1.run.app/config.js`
+    - `curl -sS https://cruxia-api-884586539269.us-central1.run.app/health`
+    - `curl -sS https://cruxia-api-884586539269.us-central1.run.app/chat/agents`
+    - `curl -sS https://aetherflow-884586539269.us-central1.run.app/health`
+    - `curl -sS https://aetherflow-884586539269.us-central1.run.app/chat/agents`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - The live frontend currently serves `API_BASE=https://cruxia-api-884586539269.us-central1.run.app`, but on April 8, 2026 that host returned `404` for both `/health` and `/chat/agents`.
+  - The backend at `https://aetherflow-884586539269.us-central1.run.app` returned healthy JSON for `/health` and a valid agent list for `/chat/agents`, so the immediate live issue is a wrong deployed API target rather than a dead backend.
+  - Local code is now hardened so missing `CRUXIA_API_BASE` no longer silently falls back to `localhost`, and the UI can distinguish missing config, wrong API target, and unreachable service.
+  - Setup docs were stale: local backend instructions used the default uvicorn port while the frontend expected port `8080`, and `.env.example` contained an invalid duplicated `DATABASE_URL=` prefix.
+  - The Python smoke helper could not complete remote TLS verification in this environment, so live verification used read-only `curl` instead of weakening certificate checks.
+- Decision:
+  - The repo now fails more honestly and is less likely to produce a misleading “backend is down” symptom from bad frontend configuration.
+  - The currently deployed frontend still needs a redeploy or environment update so `CRUXIA_API_BASE` points to `https://aetherflow-884586539269.us-central1.run.app`.
+  - Independent review is still pending before calling the configuration behavior merge-worthy.
+
+## 2026-04-08 18:29:00 IST
+- Agent: Codex (GPT-5)
+- Intent: Remove the oversized Pomodoro intro block, replace tomato-themed completion feedback with face-based reactions, and keep the Pomodoro page focused on the live session workflow only.
+- Files:
+  - `frontend/pomodoro.html`
+  - `frontend/app.js`
+  - `frontend/styles.css`
+  - `app/utils/pomodoro.py`
+  - `tests/test_pomodoro.py`
+  - `tests/test_frontend_server.py`
+  - `agents-build-log.md`
+- Tests:
+  - `node --check frontend/app.js`
+  - `uv run pytest tests/test_pomodoro.py tests/test_frontend_server.py -q`
+  - Approved local smoke: `cd '/Users/pitchi_reddy@optum.com/Downloads/Gen-AI-Cruxia' && PORT=8100 uv run python frontend/server.py >/tmp/cruxia-frontend-smoke.log 2>&1 & pid=$!; sleep 1; curl -sSI http://127.0.0.1:8100/; root_code=$?; curl -sSI http://127.0.0.1:8100/harvest-work; harvest_code=$?; curl -sSI http://127.0.0.1:8100/pomodoro; pomodoro_code=$?; kill $pid >/dev/null 2>&1 || true; wait $pid >/dev/null 2>&1 || true; test $root_code -eq 0 && test $harvest_code -eq 0 && test $pomodoro_code -eq 0`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - During the round, `frontend/pomodoro.html` shifted locally to a slimmer timer-shell layout; the final verified state keeps that narrower structure instead of the earlier larger Pomodoro workspace block.
+  - The screenshoted Pomodoro hero copy/status/meta block is no longer part of the verified Pomodoro page flow.
+  - The finish-state messaging no longer uses tomato-based praise or disappointment.
+  - Finish outcomes now render face-based reactions (`success`, `progress`, `underused`) with lightweight animation instead of tomato emoji bands.
+  - Residual risk: the interaction logic is covered by targeted tests and a local route smoke, but there was no browser-level visual review in this round.
+- Decision:
+  - The requested Pomodoro-only UI cleanup is implemented.
+  - The final verified Pomodoro surface is a narrower timer-first layout that stays closer to the user's request to remove the oversized intro section.
+  - Independent review is still pending before calling the behavior change fully merge-worthy.
+
+## 2026-04-08 18:38:45 IST
+- Agent: Codex (GPT-5)
+- Intent: Fix the command-window calendar flow so list requests do not create events, simple natural-language times like `tomorrow at 11 AM` resolve correctly without AI, and user-facing note/calendar responses stop exposing raw ISO timestamps and prominent `#id` formatting.
+- Files:
+  - `app/agents/chronos.py`
+  - `app/agents/datavault.py`
+  - `app/agents/orchestrator.py`
+  - `tests/test_agents.py`
+  - `tests/test_orchestrator.py`
+  - `tests/test_api.py`
+  - `agents-build-log.md`
+- Tests:
+  - Attempted: `uv run pytest tests/test_orchestrator.py tests/test_agents.py tests/test_api.py -q`
+  - Read-only verification: `git diff --check -- app/agents/chronos.py app/agents/datavault.py app/agents/orchestrator.py tests/test_agents.py tests/test_orchestrator.py tests/test_api.py`
+  - Read-only verification: `python3 --version`
+  - Read-only verification: `command -v uv`
+  - Read-only verification: `command -v python3.10`
+  - Read-only verification: `command -v python3.11`
+  - Read-only verification: `command -v pytest`
+- Reviewer findings:
+  - No independent reviewer was run in this round.
+  - `give all the events scheduled` and `show calender` are now treated as calendar overview/list requests instead of event-creation commands.
+  - Chronos now has a deterministic fallback for phrases like `tomorrow at 11 AM`, and it derives a cleaner event title by stripping command/time phrases before falling back to generic defaults.
+  - Calendar responses now format event times as human-readable ranges and use `Event ID: 5` instead of `#5`; notes now remove the leading `#id` clutter from list/search output and derive titles/content from the actual note body.
+  - Regression coverage was added for the exact failure modes reported: accidental event creation from overview commands, `calender` spelling tolerance, fallback time parsing, and noisy note-title extraction.
+  - Full pytest execution could not run in this shell because `uv` is not installed, `pytest` is unavailable, and the only visible interpreter is Python `3.9.6` while this repo uses Python 3.10+ syntax.
+- Decision:
+  - The parser/formatting fix set is implemented locally.
+  - The most important user-facing defect path is addressed at the backend agent layer rather than hidden in the frontend renderer.
+  - Independent review and full test execution in a Python 3.10+ environment are still pending before calling the behavior change merge-worthy.

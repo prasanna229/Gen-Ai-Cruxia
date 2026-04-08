@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Pomodoro</title>
+    <meta
+      name="description"
+      content="A focused Pomodoro page with a real checklist, richer static visuals, and a clear finish state."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-pomodoro" data-page="pomodoro">
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Pomodoro</small>
+          </span>
+        </a>
+
+        <nav class="topnav" aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/pomodoro" aria-current="page">Pomodoro</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">Checking system...</span>
+        </div>
+      </header>
+
+      <main class="page-main pomodoro-main">
+        <section class="pomodoro-layout reveal">
+          <article class="timer-shell">
+            <div class="timer-shell-header">
+              <div>
+                <span class="panel-kicker">Pomodoro</span>
+                <h1 id="focus-title">Focus Session</h1>
+                <div class="focus-session-status">
+                  <span id="pomodoro-state" class="focus-state idle">Idle</span>
+                  <small id="timer-subtitle">Add 1 to 5 checklist items and start when ready.</small>
+                </div>
+              </div>
+
+              <button class="hero-button secondary" type="button" data-nav-target="/how-it-works">
+                How it works
+              </button>
+            </div>
+
+            <div class="pomodoro-stage-wrap">
+              <div class="focus-stage-panel">
+                <div id="focus-stage" class="focus-stage" data-status="idle" aria-hidden="true">
+                  <span class="focus-stage-orbit orbit-one"></span>
+                  <span class="focus-stage-orbit orbit-two"></span>
+                  <div class="focus-stage-body">
+                    <div class="focus-stage-face">
+                      <span class="focus-stage-eye"></span>
+                      <span class="focus-stage-eye"></span>
+                      <span class="focus-stage-mouth"></span>
+                    </div>
+                    <div id="timer-value" class="focus-stage-time">25:00</div>
+                  </div>
+                </div>
+
+                <p id="focus-stage-mood" class="focus-stage-mood">Ready when you are.</p>
+              </div>
+
+              <aside class="figure-note-card" aria-label="Pomodoro visual note">
+                <img class="illustration-asset illustration-compact" src="./visual-focus-companions.svg" alt="" />
+                <div class="figure-note-copy">
+                  <strong>Keep the sprint finishable.</strong>
+                  <p>One timer, one short checklist, one honest finish.</p>
+                </div>
+              </aside>
+            </div>
+          </article>
+
+          <article class="checklist-shell">
+            <div class="checklist-shell-header">
+              <div>
+                <span class="panel-kicker">Checklist</span>
+                <h2>Set the session up before you start the timer.</h2>
+              </div>
+              <span class="support-note">1 to 5 items</span>
+            </div>
+
+            <form id="pomodoro-form" class="pomodoro-form">
+              <label class="form-field">
+                <span>Session title</span>
+                <input id="pomodoro-title" type="text" value="Focus Session" />
+              </label>
+
+              <label class="form-field">
+                <span>Duration</span>
+                <select id="pomodoro-duration">
+                  <option value="15">15 minutes</option>
+                  <option value="25" selected>25 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                </select>
+              </label>
+
+              <div class="focus-inputs">
+                <label class="form-field">
+                  <span>Item 1</span>
+                  <input class="pomodoro-item-input" type="text" placeholder="Finish the main task" />
+                </label>
+                <label class="form-field">
+                  <span>Item 2</span>
+                  <input class="pomodoro-item-input" type="text" placeholder="Review the next step" />
+                </label>
+                <label class="form-field">
+                  <span>Item 3</span>
+                  <input class="pomodoro-item-input" type="text" placeholder="Capture the key note or outcome" />
+                </label>
+                <label class="form-field">
+                  <span>Item 4</span>
+                  <input class="pomodoro-item-input" type="text" placeholder="Optional item" />
+                </label>
+                <label class="form-field">
+                  <span>Item 5</span>
+                  <input class="pomodoro-item-input" type="text" placeholder="Optional item" />
+                </label>
+              </div>
+
+              <div class="timer-actions">
+                <button class="hero-button primary" type="submit">Start Timer</button>
+                <button id="finish-pomodoro" class="hero-button secondary" type="button">Finish</button>
+              </div>
+            </form>
+
+            <div class="live-card-header">
+              <div>
+                <span class="panel-kicker">Live checklist</span>
+                <h2>Stay with the list until the timer closes.</h2>
+              </div>
+            </div>
+
+            <div id="pomodoro-checklist" class="focus-checklist empty">No active checklist yet.</div>
+            <div id="pomodoro-result" class="focus-result hidden"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

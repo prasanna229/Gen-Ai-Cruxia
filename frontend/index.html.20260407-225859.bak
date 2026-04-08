@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Command Center</title>
+    <meta
+      name="description"
+      content="Hackathon-ready mission control for tasks, schedules, notes, and Pomodoro focus sprints."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="ambient ambient-left"></div>
+      <div class="ambient ambient-right"></div>
+
+      <header class="topbar">
+        <a class="brand" href="#home">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Command Center</small>
+          </span>
+        </a>
+
+        <nav class="topnav">
+          <a href="#agents">Agents</a>
+          <a href="#operations">Operations</a>
+          <a href="#pomodoro">Pomodoro</a>
+        </nav>
+
+        <a class="button button-ghost" href="#operations">Launch Demo</a>
+      </header>
+
+      <main id="home">
+        <section class="hero reveal">
+          <div class="hero-copy">
+            <span class="eyebrow">Google Cloud Hackathon Build</span>
+            <h1>Ship the demo with a frontend that finally looks like a product.</h1>
+            <p class="lede">
+              Cruxia Command Center turns your multi-agent backend into a polished mission-control
+              experience for chat orchestration, live scheduling, knowledge capture, and a
+              voice-guided Pomodoro Window.
+            </p>
+
+            <div class="hero-actions">
+              <a class="button button-primary" href="#operations">Open Command Panel</a>
+              <a class="button button-secondary" href="#pomodoro">Start Focus Sprint</a>
+            </div>
+
+            <div class="metrics-band">
+              <article class="metric-card">
+                <span>Execution stack</span>
+                <strong>FastAPI + Cloud Run</strong>
+              </article>
+              <article class="metric-card">
+                <span>Active modules</span>
+                <strong>Chat + Notes + Calendar + Pomodoro</strong>
+              </article>
+              <article class="metric-card">
+                <span>Frontend mode</span>
+                <strong>Animated mission control</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="hero-panel glass-card">
+            <div class="panel-header">
+              <span class="panel-kicker">Live Stack</span>
+              <span id="health-pill" class="status-pill">Checking backend...</span>
+            </div>
+
+            <div class="hero-board">
+              <article class="board-card">
+                <span>Commander</span>
+                <strong>Intent routing</strong>
+                <p>Directs every request to the right specialist.</p>
+              </article>
+              <article class="board-card">
+                <span>Sprint</span>
+                <strong>Task execution</strong>
+                <p>Converts prompts into tracked action items.</p>
+              </article>
+              <article class="board-card">
+                <span>Pulse</span>
+                <strong>Calendar timing</strong>
+                <p>Schedules meetings and protects deadlines.</p>
+              </article>
+              <article class="board-card">
+                <span>Vault</span>
+                <strong>Knowledge memory</strong>
+                <p>Stores notes and surfaces analytics fast.</p>
+              </article>
+            </div>
+
+            <div class="api-surface">
+              <label for="api-base">Backend endpoint</label>
+              <code id="api-base">Loading...</code>
+            </div>
+          </div>
+        </section>
+
+        <section id="agents" class="section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Core Roles</span>
+            <h2>Built like a product, not a raw API demo.</h2>
+            <p>
+              The layout mirrors a startup-grade landing page while keeping real operational
+              controls directly usable during judging.
+            </p>
+          </div>
+
+          <div class="card-grid">
+            <article class="feature-card glass-card">
+              <span class="card-label">01</span>
+              <h3>Command chat</h3>
+              <p>Send natural-language requests and watch the system route work to the right agent.</p>
+            </article>
+            <article class="feature-card glass-card">
+              <span class="card-label">02</span>
+              <h3>Health visibility</h3>
+              <p>Expose backend status, AI mode, and deployment target without leaving the app shell.</p>
+            </article>
+            <article class="feature-card glass-card">
+              <span class="card-label">03</span>
+              <h3>Pomodoro Window</h3>
+              <p>Run a checklist-driven sprint, hear start/end announcements, and score execution quality.</p>
+            </article>
+            <article class="feature-card glass-card">
+              <span class="card-label">04</span>
+              <h3>Hackathon polish</h3>
+              <p>Bold hero, layered gradients, hover motion, reveal transitions, and responsive sections.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="operations" class="section operations reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Operations Panel</span>
+            <h2>Use the platform live.</h2>
+            <p>
+              Everything below is wired to your deployed backend. No screenshots, no mock buttons.
+            </p>
+          </div>
+
+          <div class="operations-grid">
+            <article class="glass-card chat-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Command Chat</span>
+                  <h3>Talk to Commander</h3>
+                </div>
+                <button id="clear-chat" class="button button-ghost small">Clear</button>
+              </div>
+
+              <div class="prompt-row">
+                <button class="prompt-chip" data-prompt="Create a high priority action plan for our final hackathon demo">
+                  Demo plan
+                </button>
+                <button class="prompt-chip" data-prompt="Schedule a 20 minute review tomorrow at 11 AM">
+                  Quick schedule
+                </button>
+                <button class="prompt-chip" data-prompt="Save a note about the Cloud Run deployment architecture">
+                  Save note
+                </button>
+              </div>
+
+              <div id="chat-feed" class="chat-feed"></div>
+
+              <form id="chat-form" class="chat-form">
+                <textarea
+                  id="chat-input"
+                  rows="3"
+                  placeholder="Ask Commander to create tasks, schedule meetings, or summarize the system..."
+                ></textarea>
+                <button class="button button-primary" type="submit">Send Command</button>
+              </form>
+            </article>
+
+            <aside class="glass-card side-panel">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Demo Snapshot</span>
+                  <h3>What judges should notice</h3>
+                </div>
+              </div>
+
+              <div class="snapshot-list">
+                <div class="snapshot-item">
+                  <strong>Multi-agent orchestration</strong>
+                  <p>Natural language goes through one surface, then routes to purpose-specific agents.</p>
+                </div>
+                <div class="snapshot-item">
+                  <strong>Data-backed actions</strong>
+                  <p>Tasks, events, and focus sessions are persisted rather than simulated in the browser.</p>
+                </div>
+                <div class="snapshot-item">
+                  <strong>Cloud-friendly UX</strong>
+                  <p>Frontend and backend deploy independently, which makes the demo easier to operate live.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="pomodoro" class="section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Pomodoro Window</span>
+            <h2>Focus sprint with voice cues and completion scoring.</h2>
+            <p>
+              Start with a checklist, execute inside the countdown, and finish with a score, emoji,
+              and a blunt read on how well the time was used.
+            </p>
+          </div>
+
+          <div class="pomodoro-grid">
+            <article class="glass-card pomodoro-builder">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Sprint Setup</span>
+                  <h3>Open a new focus window</h3>
+                </div>
+              </div>
+
+              <form id="pomodoro-form" class="pomodoro-form">
+                <label>
+                  Window title
+                  <input id="pomodoro-title" type="text" value="Hackathon Focus Sprint" />
+                </label>
+
+                <label>
+                  Duration
+                  <select id="pomodoro-duration">
+                    <option value="15">15 minutes</option>
+                    <option value="25" selected>25 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                  </select>
+                </label>
+
+                <div class="checklist-builder">
+                  <label>
+                    Focus item 1
+                    <input class="pomodoro-item-input" type="text" placeholder="Finalize problem statement" />
+                  </label>
+                  <label>
+                    Focus item 2
+                    <input class="pomodoro-item-input" type="text" placeholder="Polish frontend visuals" />
+                  </label>
+                  <label>
+                    Focus item 3
+                    <input class="pomodoro-item-input" type="text" placeholder="Validate Cloud Run links" />
+                  </label>
+                  <label>
+                    Focus item 4
+                    <input class="pomodoro-item-input" type="text" placeholder="Practice demo flow" />
+                  </label>
+                  <label>
+                    Focus item 5
+                    <input class="pomodoro-item-input" type="text" placeholder="Prepare closing pitch" />
+                  </label>
+                </div>
+
+                <button class="button button-primary" type="submit">Start Pomodoro Window</button>
+              </form>
+            </article>
+
+            <article class="glass-card pomodoro-live">
+              <div class="panel-header">
+                <div>
+                  <span class="panel-kicker">Live Focus</span>
+                  <h3>Current session</h3>
+                </div>
+                <span id="pomodoro-state" class="status-pill neutral">Idle</span>
+              </div>
+
+              <div class="timer-orb">
+                <div id="timer-value" class="timer-value">25:00</div>
+                <p id="timer-subtitle">Start a window to activate the countdown.</p>
+              </div>
+
+              <div id="pomodoro-checklist" class="pomodoro-checklist empty">
+                No active checklist yet.
+              </div>
+
+              <div class="pomodoro-actions">
+                <button id="finish-pomodoro" class="button button-secondary" type="button">
+                  Close Window
+                </button>
+              </div>
+
+              <div id="pomodoro-result" class="pomodoro-result hidden"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

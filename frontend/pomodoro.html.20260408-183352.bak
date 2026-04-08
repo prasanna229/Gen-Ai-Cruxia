@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Pomodoro</title>
+    <meta
+      name="description"
+      content="A dedicated Pomodoro page with a focused timer, checklist tracking, and clear finish feedback."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-pomodoro" data-page="pomodoro">
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Pomodoro</small>
+          </span>
+        </a>
+
+        <nav class="topnav">
+          <a href="/">Home</a>
+          <a href="/harvest-work">Harvest Work</a>
+          <a href="/pomodoro" aria-current="page">Pomodoro</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">Checking system...</span>
+          <button class="nav-button ghost" data-open-window="command-window">Open Command</button>
+          <button class="nav-button primary" data-nav-target="/">Back Home</button>
+        </div>
+      </header>
+
+      <main class="focus-main">
+        <section class="focus-session-bar reveal">
+          <div class="focus-session-copy">
+            <span class="panel-kicker">Current session</span>
+            <strong id="focus-title" class="focus-session-title">Deep Work Session</strong>
+            <div class="focus-session-status">
+              <span id="pomodoro-state" class="focus-state idle">Idle</span>
+              <small id="timer-subtitle">Set a short checklist and start when ready.</small>
+            </div>
+          </div>
+
+          <div class="focus-avatar-card">
+            <div id="focus-stage" class="focus-stage" data-status="idle" aria-hidden="true">
+              <span class="focus-stage-orbit orbit-one"></span>
+              <span class="focus-stage-orbit orbit-two"></span>
+              <div class="focus-stage-body">
+                <div class="focus-stage-face">
+                  <span class="focus-stage-eye"></span>
+                  <span class="focus-stage-eye"></span>
+                  <span class="focus-stage-mouth"></span>
+                </div>
+                <div id="timer-value" class="focus-stage-time">25:00</div>
+              </div>
+            </div>
+            <p id="focus-stage-mood" class="focus-stage-mood">Ready when you are.</p>
+          </div>
+        </section>
+
+        <section id="focus-workspace" class="focus-grid reveal">
+          <article class="focus-setup-card">
+            <span class="panel-kicker">Set up</span>
+            <h2>Start a fresh focus session.</h2>
+            <form id="pomodoro-form" class="pomodoro-form">
+              <label>
+                Session title
+                <input id="pomodoro-title" type="text" value="Deep Work Session" />
+              </label>
+
+              <label>
+                Duration
+                <select id="pomodoro-duration">
+                  <option value="15">15 minutes</option>
+                  <option value="25" selected>25 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                </select>
+              </label>
+
+              <div class="focus-inputs">
+                <label><span>Item 1</span><input class="pomodoro-item-input" type="text" placeholder="Finish the main task" /></label>
+                <label><span>Item 2</span><input class="pomodoro-item-input" type="text" placeholder="Review the next step" /></label>
+                <label><span>Item 3</span><input class="pomodoro-item-input" type="text" placeholder="Capture important notes" /></label>
+                <label><span>Item 4</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+                <label><span>Item 5</span><input class="pomodoro-item-input" type="text" placeholder="Optional item" /></label>
+              </div>
+
+              <button class="hero-button primary" type="submit">Start Focus Session</button>
+            </form>
+          </article>
+
+          <article class="focus-live-card">
+            <div class="live-card-header">
+              <div>
+                <span class="panel-kicker">Live session</span>
+                <h2>Stay with the checklist until the timer closes.</h2>
+              </div>
+              <button id="finish-pomodoro" class="hero-button secondary" type="button">Finish Session</button>
+            </div>
+
+            <div id="pomodoro-checklist" class="focus-checklist empty">
+              No active checklist yet.
+            </div>
+
+            <div id="pomodoro-result" class="focus-result hidden"></div>
+          </article>
+        </section>
+
+        <section id="focus-tips" class="section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Good Sprints</span>
+            <h2>Keep the session small, specific, and finishable.</h2>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon">A</span>
+              <h3>Pick one real outcome</h3>
+              <p>Use checklist items that can be completed in the same sprint.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">B</span>
+              <h3>Keep the list short</h3>
+              <p>Three meaningful items usually work better than five vague ones.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">C</span>
+              <h3>Finish intentionally</h3>
+              <p>Close the timer when the work stops so the result stays honest.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <div id="command-window" class="window-overlay" aria-hidden="true">
+        <div class="window-panel command-panel">
+          <div class="window-header">
+            <div>
+              <span class="eyebrow">Command</span>
+              <h2>Tell the workspace what you want done.</h2>
+            </div>
+            <button class="window-close" data-close-window>&times;</button>
+          </div>
+
+          <div class="prompt-row">
+            <button class="prompt-chip" data-prompt="Create a task list for today with high priority items first">
+              Plan today
+            </button>
+            <button class="prompt-chip" data-prompt="Schedule a project review tomorrow at 11 AM">
+              Schedule review
+            </button>
+            <button class="prompt-chip" data-prompt="Save a note about the current product direction">
+              Save note
+            </button>
+            <button class="prompt-chip" data-prompt="Show me a summary of my current tasks">
+              Task summary
+            </button>
+          </div>
+
+          <div id="chat-feed" class="chat-feed"></div>
+
+          <form id="chat-form" class="chat-form">
+            <textarea
+              id="chat-input"
+              rows="4"
+              placeholder="Example: Create a task to prepare tomorrow's planning notes and schedule a review at 4 PM."
+            ></textarea>
+            <div class="chat-actions">
+              <button id="clear-chat" class="hero-button secondary" type="button">Clear</button>
+              <button class="hero-button primary" type="submit">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

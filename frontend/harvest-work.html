@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cruxia Harvest Work</title>
+    <meta
+      name="description"
+      content="A reference page for the Cruxia workspace flow, including the screenshot layout and how the surfaces work together."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="page page-harvest" data-page="harvest">
+    <div class="page-shell">
+      <div class="ambient ambient-one"></div>
+      <div class="ambient ambient-two"></div>
+      <div class="ambient ambient-three"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span class="brand-copy">
+            <strong>Cruxia</strong>
+            <small>Harvest Work</small>
+          </span>
+        </a>
+
+        <nav class="topnav">
+          <a href="/">Home</a>
+          <a href="/harvest-work" aria-current="page">Harvest Work</a>
+          <a href="/pomodoro">Pomodoro</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <span id="health-pill" class="health-pill">Checking system...</span>
+          <button class="nav-button ghost" data-open-window="command-window">Open Command</button>
+          <button class="nav-button primary" data-nav-target="/pomodoro">Pomodoro Page</button>
+        </div>
+      </header>
+
+      <main class="harvest-main">
+        <section class="harvest-hero reveal">
+          <div class="hero-copy harvest-copy-card">
+            <span class="eyebrow">Harvest Work</span>
+            <h1>Keep the explanation here. Keep the home page lighter.</h1>
+            <p class="hero-text">
+              Harvest Work is the reference page for how Cruxia fits together: the home workspace,
+              the command window, and the separate Pomodoro page when it is time to execute.
+            </p>
+
+            <div class="hero-actions">
+              <button class="hero-button primary" data-open-window="command-window">Open Command</button>
+              <button class="hero-button secondary" data-nav-target="/pomodoro">Open Pomodoro</button>
+            </div>
+
+            <div class="focus-meta-grid">
+              <article class="meta-card">
+                <span>Best for</span>
+                <strong>Understanding the workspace flow before you start</strong>
+              </article>
+              <article class="meta-card">
+                <span>Contains</span>
+                <strong>Reference screenshot, page map, and working loop</strong>
+              </article>
+            </div>
+          </div>
+
+          <article class="harvest-shot-card">
+            <div class="harvest-shot-copy">
+              <span class="panel-kicker">Reference Snapshot</span>
+              <h2>Read the workspace at a glance.</h2>
+              <p>
+                This screenshot lives here instead of the home page so the landing view stays
+                action-oriented while this page keeps the visual reference.
+              </p>
+            </div>
+
+            <div class="harvest-shot-frame">
+              <img
+                src="./harvest-work-reference.png"
+                alt="Reference screenshot of the Cruxia workspace layout"
+              />
+            </div>
+          </article>
+        </section>
+
+        <section class="section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">Page Map</span>
+            <h2>Start on home. Act in command. Finish in Pomodoro.</h2>
+            <p>
+              Harvest Work holds the explanation and layout reference so the other pages can stay
+              cleaner and more focused.
+            </p>
+          </div>
+
+          <div class="feature-grid harvest-feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon">01</span>
+              <h3>Home Workspace</h3>
+              <p>Use the landing page to understand the day and choose the next surface quickly.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">02</span>
+              <h3>Command Window</h3>
+              <p>Ask for tasks, notes, or calendar changes in plain language instead of forms.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">03</span>
+              <h3>Harvest Work</h3>
+              <p>Keep the screenshot, flow explanation, and page roles in one reference destination.</p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon">04</span>
+              <h3>Pomodoro Page</h3>
+              <p>Move into the timer page when you want one sprint, one checklist, and one result.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="how-it-works" class="section story-section reveal">
+          <div class="section-heading">
+            <span class="eyebrow">How It Works</span>
+            <h2>Use the workspace in a simple loop: ask, organize, then focus.</h2>
+          </div>
+
+          <div class="story-stack">
+            <article class="story-card accent-teal">
+              <div class="story-copy">
+                <span class="story-number">01</span>
+                <h3>Ask in normal language</h3>
+                <p>
+                  Type what you need and let the app route it to tasks, events, or notes without
+                  forcing you through admin-looking forms first.
+                </p>
+                <button class="hero-button ghost-light" data-open-window="command-window">
+                  Try the command window
+                </button>
+              </div>
+              <div class="story-art">
+                <svg viewBox="0 0 320 220" aria-hidden="true">
+                  <rect x="122" y="32" width="144" height="60" rx="24" fill="#ffffff" />
+                  <rect x="140" y="50" width="78" height="10" rx="5" fill="#d5ebea" />
+                  <rect x="140" y="68" width="54" height="10" rx="5" fill="#d5ebea" />
+                  <path d="M153 92l-26 18 10-22z" fill="#ffffff" />
+                  <circle cx="88" cy="88" r="24" fill="#f4c4a4" />
+                  <path d="M63 86c9-23 41-25 48-4v16H62z" fill="#21345f" />
+                  <path d="M44 186c11-38 34-56 67-56 30 0 54 18 64 56l-35 10-8-29-9 53H94l-6-54-11 30z" fill="#5176e8" />
+                  <path d="M70 220l-32 0 20-41h18z" fill="#20345f" />
+                  <path d="M136 220h31l-28-42h-19z" fill="#20345f" />
+                </svg>
+              </div>
+            </article>
+
+            <article class="story-card accent-orange">
+              <div class="story-copy">
+                <span class="story-number">02</span>
+                <h3>Keep the page roles visible</h3>
+                <p>
+                  Home stays lightweight, Harvest Work carries the explanation, and the Pomodoro
+                  page takes over when the work becomes a focused sprint.
+                </p>
+              </div>
+              <div class="story-art">
+                <svg viewBox="0 0 320 220" aria-hidden="true">
+                  <rect x="38" y="38" width="116" height="140" rx="24" fill="#ffffff" />
+                  <rect x="60" y="66" width="72" height="12" rx="6" fill="#ffe2ca" />
+                  <rect x="60" y="92" width="58" height="12" rx="6" fill="#ffe2ca" />
+                  <rect x="60" y="118" width="80" height="12" rx="6" fill="#ffe2ca" />
+                  <circle cx="222" cy="80" r="22" fill="#f3c4a6" />
+                  <path d="M200 77c3-17 31-25 43-7v16h-44z" fill="#24395d" />
+                  <path d="M174 186c10-35 31-51 61-51 28 0 51 16 62 51l-26 11-15-23-3 47h-24l-1-48-14 24z" fill="#ff8a61" />
+                  <path d="M213 221l-28 0 16-38h19z" fill="#24395d" />
+                  <path d="M255 221h32l-32-38h-18z" fill="#24395d" />
+                </svg>
+              </div>
+            </article>
+
+            <article class="story-card accent-red">
+              <div class="story-copy">
+                <span class="story-number">03</span>
+                <h3>Move into the Pomodoro page when it is time to execute</h3>
+                <p>
+                  The timer gets its own destination with a big tomato, checklist tracking, and a
+                  clear finish state instead of competing with the rest of the home page.
+                </p>
+                <button class="hero-button ghost-light" data-nav-target="/pomodoro">
+                  Open Pomodoro page
+                </button>
+              </div>
+              <div class="story-art">
+                <svg viewBox="0 0 320 220" aria-hidden="true">
+                  <ellipse cx="158" cy="188" rx="104" ry="22" fill="#ffd6ce" />
+                  <path d="M138 48c8-15 27-26 48-26 24 0 45 12 52 31-13-2-24 2-32 12-11-8-26-11-44-8-5-6-13-9-24-9z" fill="#4d9f67" />
+                  <circle cx="170" cy="118" r="68" fill="#ff6b5c" />
+                  <circle cx="147" cy="103" r="6" fill="#24395d" />
+                  <circle cx="191" cy="103" r="6" fill="#24395d" />
+                  <path d="M147 137c13 14 41 14 54 0" stroke="#24395d" stroke-width="6" stroke-linecap="round" fill="none" />
+                  <rect x="114" y="151" width="112" height="12" rx="6" fill="#ffffff" opacity="0.82" />
+                  <circle cx="65" cy="95" r="22" fill="#f3c4a6" />
+                  <path d="M42 93c4-17 33-22 43-6v16H42z" fill="#21345f" />
+                  <path d="M25 194c8-31 26-45 52-45 24 0 41 14 51 45l-22 9-9-18-3 36H71l-1-35-10 17z" fill="#ffc647" />
+                </svg>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cta-section reveal">
+          <div class="cta-card">
+            <div>
+              <span class="eyebrow">Ready</span>
+              <h2>Use Harvest Work as the explainer, then move back into the flow.</h2>
+            </div>
+            <div class="cta-actions">
+              <button class="hero-button primary" data-nav-target="/">Back Home</button>
+              <button class="hero-button secondary" data-nav-target="/pomodoro">Open Pomodoro</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="command-window" class="window-overlay" aria-hidden="true">
+        <div class="window-panel command-panel">
+          <div class="window-header">
+            <div>
+              <span class="eyebrow">Command</span>
+              <h2>Tell the workspace what you want done.</h2>
+            </div>
+            <button class="window-close" data-close-window>&times;</button>
+          </div>
+
+          <div class="prompt-row">
+            <button class="prompt-chip" data-prompt="Create a task list for today with high priority items first">
+              Plan today
+            </button>
+            <button class="prompt-chip" data-prompt="Schedule a project review tomorrow at 11 AM">
+              Schedule review
+            </button>
+            <button class="prompt-chip" data-prompt="Save a note about the current product direction">
+              Save note
+            </button>
+            <button class="prompt-chip" data-prompt="Show me a summary of my current tasks">
+              Task summary
+            </button>
+          </div>
+
+          <div id="chat-feed" class="chat-feed"></div>
+
+          <form id="chat-form" class="chat-form">
+            <textarea
+              id="chat-input"
+              rows="4"
+              placeholder="Example: Create a task to prepare tomorrow's planning notes and schedule a review at 4 PM."
+            ></textarea>
+            <div class="chat-actions">
+              <button id="clear-chat" class="hero-button secondary" type="button">Clear</button>
+              <button class="hero-button primary" type="submit">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
